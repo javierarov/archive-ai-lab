@@ -20,3 +20,4 @@ Thumbs.db
 # Logs
 *.log
 vectorstore/
+resultados/auditoria_gate2.jsonl
