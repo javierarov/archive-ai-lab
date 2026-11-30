@@ -282,3 +282,113 @@ la ejecución del programa.
 
 Los resultados de las pruebas automatizadas no garantizan
 la disponibilidad del servicio externo.
+## Gate 2 - Integracion y orquestacion RAG
+
+El Gate 2 integra recuperacion documental,
+generacion de respuestas con citas, observabilidad,
+filtrado de contexto y supervision humana.
+
+### Requisitos
+
+- Python 3.10 o superior.
+- Entorno virtual.
+- Dependencias de requirements.txt.
+- Clave Gemini para consultas reales.
+- Indice ChromaDB persistente.
+
+### Instalacion
+
+Desde la raiz del repositorio:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Copiar .env.example a .env y configurar
+GEMINI_API_KEY.
+
+Nunca publicar la clave API.
+
+### Indice persistente
+
+El directorio vectorstore/ no se incluye
+en GitHub.
+
+Si se instala el proyecto desde cero,
+se puede construir el indice con:
+
+```powershell
+python -m src.indexar_corpus_bloque24
+```
+
+Esta operacion requiere una clave API valida
+y puede consumir cuota de embeddings.
+
+Antes de indexar, comprobar si el indice existe.
+No reconstruirlo si ya contiene documentos.
+
+### Verificar el indice
+
+```powershell
+python -c "from src.recuperacion_bloque26 import verificar_indice; print(verificar_indice())"
+```
+
+### Ejecutar el servicio RAG
+
+Modo de demostracion, sin llamadas externas:
+
+```powershell
+python servicio_rag.py --modo demo
+```
+
+Modo real, con Gemini:
+
+```powershell
+python servicio_rag.py --modo real
+```
+
+### Ejecutar supervision humana
+
+Modo de demostracion:
+
+```powershell
+python gate2_supervision_servicio.py --modo demo
+```
+
+Modo real:
+
+```powershell
+python gate2_supervision_servicio.py --modo real
+```
+
+El flujo se detiene y solicita una decision.
+La respuesta s autoriza la consulta.
+La respuesta n impide su ejecucion.
+
+### Pruebas
+
+```powershell
+python -m pytest tests/test_gate2.py -v
+python -m pytest tests/test_gate2_supervision_servicio.py -v
+python -m pytest -q
+```
+
+### Documentacion
+
+- docs/gate2_ensayo_real.md
+- docs/gate2_checklist.md
+- docs/gobernanza_prompts_bloque32.md
+- docs/observabilidad_seguridad_bloque31.md
+
+### Limitaciones
+
+La supervision del Gate 2 se aplica al
+punto de entrada gate2_supervision_servicio.py.
+
+El acceso directo a servicio_rag.py no
+requiere aprobacion humana.
+
+El sistema es un laboratorio educativo,
+no una implementacion de produccion.
