@@ -81,8 +81,34 @@ No se desarrollarán interfaces web completas, autenticación institucional ni i
 
 ## 4. Criterios de aceptación
 
-[PENDIENTE: se completa en el Bloque 34]
+
+- CA-01 (RF-01): Al enviar 10 preguntas válidas al endpoint POST /consultar, las 10 respuestas tienen formato JSON e incluyen los campos "estado", "respuesta" y "fuentes".
+
+- CA-02 (RF-02): En 10 preguntas respondibles con el corpus de prueba, al menos 8 respuestas incluyen una cita cuya fuente y fragmento recuperado respaldan la información presentada, mediante cotejo manual documentado de pregunta, respuesta y evidencia.
+
+- CA-03 (RF-03): Ante 3 consultas de prueba sin contexto documental seguro o suficiente, el servicio devuelve un estado de abstención y no presenta respuestas factuales sin respaldo.
+
+- CA-04 (RF-03): En 3 de 3 pruebas donde todos los documentos recuperados contienen instrucciones sospechosas, el servicio descarta esos documentos y no invoca al modelo generativo.
+
+- CA-05 (RNF-01): De 10 consultas válidas realizadas en el entorno de prueba documentado, al menos 9 finalizan en menos de 15 segundos, incluyendo recuperación y generación.
+
+- CA-06 (RNF-02): Tras ejecutar 10 consultas con cadenas de prueba identificables, ninguna entrada del registro de auditoría contiene las preguntas completas ni el contenido bruto de los documentos.
+
+- CA-07 (RNF-03): En un equipo con Docker instalado, el servicio se inicia siguiendo el README en menos de 10 minutos y permite ejecutar una consulta de prueba usando el índice persistente.
+
 
 ## 5. Plan de construcción por hitos
 
-[PENDIENTE: se completa en el Bloque 34]
+
+Horas disponibles: 20 h
+Margen de imprevistos: 4 h
+
+- H1 (3 h): Servicio FastAPI con endpoint POST /consultar que recibe una pregunta válida y devuelve una respuesta JSON verificable. Cubre: RF-01. Se comprueba con: CA-01.
+
+- H2 (2 h): Integración del servicio HTTP con el RAG documental existente, recuperando fragmentos del índice persistente y devolviendo respuestas con citas. Cubre: RF-02. Se comprueba con: CA-02.
+
+- H3 (2 h): Control de abstención y filtrado en el servicio HTTP, con 1 h de integración funcional y 1 h de pruebas negativas automatizadas sobre consultas sin respaldo y documentos sospechosos. Cubre: RF-03. Se comprueba con: CA-03, CA-04.
+
+- H4 (3 h): Servicio FastAPI empaquetado en Docker, ejecutable con variables de entorno e índice persistente montado como volumen. Cubre: RNF-03. Se comprueba con: CA-07.
+
+- H5 (6 h): Batería de pruebas de rendimiento y privacidad, revisión de regresiones, documentación de instalación y preparación de la defensa técnica del proyecto. Cubre: RNF-01, RNF-02. Se comprueba con: CA-05, CA-06.
