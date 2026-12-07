@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Salud(BaseModel):
@@ -10,8 +10,17 @@ class Salud(BaseModel):
 
 
 class Consulta(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     pregunta: str = Field(
-        description="Pregunta sobre el corpus documental.",
+        ...,
+        strict=True,
+        min_length=3,
+        max_length=500,
+        description=(
+            "Pregunta documental obligatoria, "
+            "entre 3 y 500 caracteres."
+        ),
         examples=[
             "¿Qué metadatos permiten identificar un documento?"
         ],
