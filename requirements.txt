@@ -2,7 +2,7 @@
 # Ejemplo (descomenta y ajusta según lo que uses):
 requests
 python-dotenv
-pytest
+pytest==9.1.1
 langchain
 langchain-google-genai
 langchain-classic==1.0.8

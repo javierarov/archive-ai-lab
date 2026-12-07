@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 
 from servicio import logica
+from servicio.errores import registrar_manejadores
 from servicio.esquemas import (
     Salud,
     Consulta,
@@ -18,6 +19,8 @@ app = FastAPI(
         "seguridad y citas verificables."
     ),
 )
+
+registrar_manejadores(app)
 
 
 @app.get(
@@ -46,3 +49,5 @@ def consultar_documentos(
     )
 
     return Respuesta.model_validate(resultado)
+
+from servicio.errores import registrar_manejadores
