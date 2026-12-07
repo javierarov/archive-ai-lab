@@ -1,5 +1,3 @@
-
-@'
 # Bloque 32: Gobernanza de prompts y gestion de riesgos
 
 ## Proyecto
@@ -172,4 +170,3 @@ humana y gestion de riesgos.
 
 No constituye todavia un sistema de
 gobernanza listo para produccion.
-'@ | Set-Content -Path docs/gobernanza_prompts_bloque32.md -Encoding UTF8
