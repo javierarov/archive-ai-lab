@@ -1,0 +1,35 @@
+
+# Git y archivos internos
+.git
+.gitignore
+
+# Entornos virtuales
+.venv
+.venv/
+.venv-*/
+venv/
+env/
+
+# Archivos temporales de Python
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# Credenciales y configuraciones privadas
+.env
+.env.*
+*.pem
+*.key
+
+# Archivos no necesarios dentro de la imagen
+tests/
+docs/
+resultados/
+vectorstore/
+
+# Archivos de trabajo locales
+*.log
+*.tmp
