@@ -378,6 +378,25 @@ def generar_real(mensajes):
 
 def recuperar_demo(pregunta, k):
 
+
+    # Recuperación simulada para pruebas HTTP.
+    # No representa una búsqueda semántica real.
+    temas_documentales = (
+        "metadato",
+        "document",
+        "archivo",
+        "clasific",
+        "catalog",
+    )
+
+    pregunta_normalizada = pregunta.casefold()
+
+    if not any(
+        tema in pregunta_normalizada
+        for tema in temas_documentales
+    ):
+        return []
+
     return [
         Document(
             page_content=(

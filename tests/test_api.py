@@ -70,3 +70,36 @@ def test_error_interno_no_revela_detalles(cliente, monkeypatch):
         "mensaje": "No se pudo completar la operación.",
     }
     assert "MARCADOR_INTERNO_PRIVADO" not in respuesta.text
+
+
+def test_consulta_sin_contexto_no_inventa_fuentes(
+    cliente, monkeypatch
+):
+    """La API debe abstenerse sin invocar el generador."""
+
+    def generacion_prohibida(_mensajes):
+        raise AssertionError(
+            "No debe generarse texto sin contexto documental."
+        )
+
+    monkeypatch.setattr(
+        logica,
+        "generar_demo",
+        generacion_prohibida,
+    )
+
+    respuesta = cliente.post(
+        "/consultar",
+        json={
+            "pregunta": "¿Qué temperatura hace en Neptuno?"
+        },
+    )
+
+    assert respuesta.status_code == 200
+
+    datos = respuesta.json()
+
+    assert datos["estado"] == "sin_contexto_seguro"
+    assert datos["fuentes"] == []
+    assert "No tengo informacion documental" in datos["respuesta"]
+

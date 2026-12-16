@@ -1,16 +1,17 @@
 # Registro de pruebas de Archive AI Lab
 
-**Fecha:** 2026-12-07 14:14:08 -0300
+**Fecha:** 2026-12-07 16:16:39 -0300
 **Servicio probado:** `http://127.0.0.1:8765`
 **Cliente:** httpx2
 **Modo:** demostración, sin llamadas reales a Gemini
-**Resultado:** 12 de 12 casos aprobados
+**Resultado:** 13 de 13 casos aprobados
 
 | Caso | Descripción | Petición | Esperado | Obtenido | Resultado |
 |---|---|---|---|---|---|
 | V-01 | Consulta documental válida | `POST /consultar {"pregunta": "¿Qué metadatos identifican un documento?"}` | 200 | 200 | PASA |
 | V-02 | Segunda consulta documental válida | `POST /consultar {"pregunta": "¿Qué información describe un archivo?"}` | 200 | 200 | PASA |
 | V-03 | Comprobación de salud | `GET /salud` | 200 | 200 | PASA |
+| V-04 | Consulta fuera del corpus sin resultados | `POST /consultar {"pregunta": "¿Qué temperatura hace en Neptuno?"}` | 200 | 200 | PASA |
 | I-01 | Falta el campo obligatorio | `POST /consultar {}` | 422 | 422 | PASA |
 | I-02 | Pregunta vacía | `POST /consultar {"pregunta": ""}` | 422 | 422 | PASA |
 | I-03 | Pregunta solo con espacios | `POST /consultar {"pregunta": "   "}` | 422 | 422 | PASA |

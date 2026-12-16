@@ -33,6 +33,19 @@ CASOS = [
         "estado": 200,
         "contiene": '"estado":"ok"',
     },
+
+    {
+        "id": "V-04",
+        "descripcion": "Consulta fuera del corpus sin resultados",
+        "metodo": "POST",
+        "ruta": "/consultar",
+        "json": {
+            "pregunta": "¿Qué temperatura hace en Neptuno?"
+        },
+        "estado": 200,
+        "contiene": '"estado":"sin_contexto_seguro"',
+    },
+
     {
         "id": "I-01",
         "descripcion": "Falta el campo obligatorio",
