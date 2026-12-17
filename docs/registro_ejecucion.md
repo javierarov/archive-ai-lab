@@ -5,11 +5,11 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-12-17 13:37:19 UTC |
-| Commit del código | f7fc97bb0a16 (sin cambios) |
+| Fecha | 2026-12-17 15:57:54 UTC |
+| Commit del código | 84e3b883e9c5 (sin cambios) |
 | Python | 3.14.7 |
 | Arranque reproducible | `docker compose up -d --build --wait --wait-timeout 120` |
-| Imágenes saludables | api: archive-ai-lab/api:b38 (healthy); interfaz: sha256:34a3a86e2303c97236a4a5c0e38c7c63d5a7754d0476ed5ad64ed795513376dd (healthy) |
+| Imágenes saludables | api: archive-ai-lab/api:b38 (healthy); interfaz: archive-ai-lab/interfaz:b38 (healthy) |
 | Modo de la API | demo |
 
 ## Componentes
@@ -27,7 +27,7 @@
 
 - Escenarios: 14 de 14 cumplidos.
 - Repetibilidad: PASA; dos ejecuciones con resultados equivalentes (se excluye la latencia).
-- Pruebas automáticas: 307 pasan, 0 fallan (código pytest 0).
+- Pruebas automáticas: 350 pasan, 0 fallan (código pytest 0).
 - Ajustes: 2 iteraciones, 2 conservadas (ver `docs/bitacora_ajustes.md`).
 
 | Escenario | Categoría | Destino | Resultado |
