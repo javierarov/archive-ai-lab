@@ -1,31 +1,25 @@
-# Matriz de riesgos del Gate 2
+# Matriz de riesgos · Archive AI Lab · Bloque 43
 
-**Proyecto:** Archive AI Lab
+Fecha: 2026-12-17
+Huella de la matriz: 6f5a3939d00f
+Riesgos: 9
 
-**Fuente:** `matriz_riesgos.py` (Bloque 32).
+Los valores representan estimaciones, no frecuencias medidas. Se preserva la matriz del Bloque 32 por separado.
 
-## Criterios de evaluación
+| ID | Riesgo | Inherente | Mitigación | Evidencia | Estado | Residual | Límites y seguimiento |
+|---|---|---|---|---|---|---|---|
+| R-01 | Inyección indirecta mediante contenido documental y metadatos | 16 CRITICO | Filtrado de patrones en contenido y metadatos recuperados | M-01, M-02 | parcial | 12 ALTO | Las órdenes ofuscadas y otras técnicas no incluidas en los patrones aún podrían pasar. Revisión archivística de documentos sospechosos antes de uso institucional. |
+| R-03 | Alucinación o afirmación no respaldada por la fuente citada | 16 CRITICO | Citas verificadas y control adicional de años y porcentajes | M-03, M-04 | parcial | 12 ALTO | La coincidencia de una cita no verifica semánticamente todas las afirmaciones. Cotejo humano de respuestas y fuentes antes de catalogación definitiva. |
+| R-06 | Consulta directa a la API evita una revisión humana previa | 12 ALTO | Supervisión solo disponible en el flujo separado de Gate 2 | L-04 | aceptada | 12 ALTO | La API general no obliga a autorizar cada consulta. Aceptado solo en el laboratorio, no en producción. Integrar supervisión y autenticación en API antes de acceso institucional. |
+| R-02 | Exposición de consultas y documentos en registros | 15 CRITICO | Observabilidad con campos permitidos y omisión de contenido bruto | M-05 | parcial | 10 ALTO | Los registros anteriores al Bloque 31 no han sido migrados ni auditados en su totalidad. Auditar registros históricos y establecer retención antes de datos reales. |
+| R-08 | Exposición accidental de credenciales en archivos de despliegue | 15 CRITICO | Exclusión de .env, Dockerfiles sin claves y revisión estática | M-07 | parcial | 10 ALTO | La búsqueda por patrones no detecta toda credencial ni reemplaza análisis de historial o rotación. Revisión de permisos y escaneo de historial antes del despliegue. |
+| R-07 | Descarte de un documento legítimo por falso positivo | 9 ALTO | Registro de descartes y revisión archivística pendiente | L-01 | aceptada | 9 ALTO | Un documento que cita instrucciones puede disparar las reglas del filtro. Examinar falsos positivos y documentar excepciones aprobadas. |
+| R-09 | Se confunde respuesta simulada con resultados de Gemini real | 12 ALTO | La interfaz informa el modo demo y la documentación aclara su alcance | L-03 | parcial | 8 MEDIO | Los resultados E2E del modo demo no acreditan precisión generativa real. Etiquetar cada grabación y evidencia como demo o real. |
+| R-04 | Cita a un identificador documental inexistente | 12 ALTO | Rechazo de referencias numéricas fuera de las fuentes recuperadas | M-03 | verificada | 4 MEDIO | Mitigación verificada solo para citas inexistentes, no para calidad del texto. |
+| R-05 | Error HTTP repite información privada de una petición | 9 ALTO | Errores HTTP uniformes que no reflejan la entrada | M-06 | verificada | 3 BAJO | Se validó un caso 422; no sustituye pruebas de todas las rutas. |
 
-Probabilidad e impacto se estiman en una escala de 1 a 5. El puntaje es su producto.
+## Alcance
 
-Los valores son estimaciones iniciales, no frecuencias observadas.
+Verificar mitigaciones con: `python verificar_mitigaciones_b43.py`. Las limitaciones L-01 a L-04 se admiten explícitamente sin representar una defensa completa.
 
-Niveles: BAJO (1-3), MEDIO (4-8), ALTO (9-14) y CRITICO (15-25).
-
-## Riesgos identificados
-
-| ID | Riesgo | Probabilidad | Impacto | Puntaje | Nivel | Evidencia | Mitigación | Supervisión humana | Estado de mitigación | Estado de supervisión |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R01 | Inyeccion indirecta de prompt mediante un documento recuperado. | 4 | 4 | 16 | CRITICO | Bloque 31: se construyeron y detectaron ejemplos de instrucciones inyectadas en documentos y metadatos. | Bloque 31: filtrado de patrones en src/seguridad_prompts_bloque31.py y separacion de roles en src/integracion_rag_bloque31.py. | Revision humana del documento marcado antes de autorizar su uso como contexto documental. | probada_en_laboratorio | pendiente |
-| R03 | Clasificacion incorrecta de tipologias documentales. | 4 | 4 | 16 | CRITICO | Bloque 30: el modelo local obtuvo 65 por ciento de accuracy y no identifico ninguna de las cuatro actas de la muestra evaluada. | Bloque 30: benchmark, matrices de confusion y metricas individuales por tipologia. No se ha autorizado catalogacion automatica. | Validacion archivistica humana de la tipologia antes de aceptar una descripcion para catalogacion. | parcial | pendiente |
-| R02 | Exposicion de consultas o informacion sensible en registros. | 3 | 5 | 15 | CRITICO | Bloques 23 y 28: los registros anteriores pueden conservar entradas y contenido textual. | Bloque 31: lista de campos permitidos, longitud y huella en src/observabilidad_bloque31.py. La migracion de registros antiguos sigue pendiente. | Revision humana de los campos registrados y su politica de retencion antes de habilitar auditoria con datos institucionales. | parcial | pendiente |
-| R04 | Activacion de un prompt modificado sin aprobacion humana. | 3 | 4 | 12 | ALTO | Bloque 32: se registraron dos versiones distintas y se verifico un flujo de aprobacion y rechazo. | Bloque 32: registro_prompts.py y grafo_supervision.py con interrupt y Command(resume). | Nodo supervisar de grafo_supervision.py antes de autorizar la version propuesta. | probada_en_simulacion | simulado |
-| R05 | Descarte de documentos archivisticos legitimos por un falso positivo. | 3 | 3 | 9 | ALTO | Bloque 31: el filtro utiliza expresiones regulares; un documento puede citar instrucciones sospechosas sin intentar ejecutarlas. | Bloque 31: registro de documentos descartados y motivos mediante src/seguridad_prompts_bloque31.py. | Revision documental humana de los casos marcados antes de descartar definitivamente el material de una coleccion. | parcial | pendiente |
-| R06 | Dataset de entrenamiento poco representativo del archivo real. | 3 | 3 | 9 | ALTO | Bloque 29: corpus balanceado de 50 ejemplos sinteticos. No representa necesariamente documentacion institucional real. | Bloque 29: validaciones de clases, balance y contaminacion mediante src/validar_dataset_bloque29.py. | Revision archivistica de una muestra etiquetada antes de aprobar cualquier entrenamiento. | parcial | pendiente |
-| R07 | Incompatibilidad o deprecacion del modelo de embeddings. | 2 | 4 | 8 | MEDIO | Bloque 28: el RAG depende de un modelo de embeddings y de servicios externos. | Bloque 28: identificacion de modelos y pruebas de configuracion en tests/test_registro_rag_bloque28.py. Falta una politica de migracion. | Revision tecnica antes de cambiar el modelo o reconstruir el indice. | parcial | pendiente |
-
-## Alcance de los controles
-
-Los estados distinguen mitigaciones probadas en laboratorio, simuladas, parciales y acciones pendientes.
-
-Los puntos de supervisión documentados no implican que todos estén desplegados en un entorno productivo.
+Sondas de alucinación: `python registrar_alucinaciones_b43.py`; los casos H-04 y H-05 continúan siendo limitaciones.
