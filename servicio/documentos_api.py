@@ -25,6 +25,7 @@ class Pregunta(BaseModel):
     sesion: str
     pregunta: str
     usar_gemini: bool = False
+    documento: str | None = None
 
 
 def error_mvp(exc: Exception):
@@ -66,7 +67,7 @@ async def archivo(request: Request):
 @router.post("/preguntar")
 def preguntar(datos: Pregunta):
     try:
-        return motor.preguntar(datos.sesion, datos.pregunta, datos.usar_gemini)
+        return motor.preguntar(datos.sesion, datos.pregunta, datos.usar_gemini, documento=datos.documento)
     except (ValueError, RuntimeError) as exc:
         return error_mvp(exc)
 
