@@ -110,3 +110,55 @@ def test_no_se_pueden_consultar_documentos_ajenos_a_la_sesion():
     motor.cargar_ejemplo(sesion, "biblioteca_visual")
     with pytest.raises(ValueError, match="no pertenece"):
         motor.preguntar(sesion, "¿Cuánto dura el préstamo?", documento="Otro PDF")
+
+
+def test_pregunta_de_prestamo_no_inventa_contenido_del_taller():
+    sesion = str(uuid4())
+    motor.cargar_ejemplo(sesion, "taller_visual")
+    taller = motor.listar(sesion)[0]["nombre"]
+    resultado = motor.preguntar(
+        sesion, "¿Cuánto dura el préstamo?", documento=taller
+    )
+    assert resultado["estado"] == "sin_contexto_seguro"
+    assert resultado["fuentes"] == []
+
+
+def test_pdf_escaneado_activa_ocr_local_y_conserva_paginas(monkeypatch):
+    from reportlab.pdfgen import canvas
+    from servicio import ocr_local
+
+    destino = BytesIO()
+    pdf = canvas.Canvas(destino)
+    pdf.rect(10, 10, 200, 100, stroke=1, fill=0)
+    pdf.showPage()
+    pdf.save()
+    llamadas = []
+
+    def ocr_controlado(datos_pdf, numero_pagina):
+        assert datos_pdf.startswith(b"%PDF-")
+        llamadas.append(numero_pagina)
+        return "Acta documental 2026. Reunión archivística realizada el lunes. Número de cajas: cinco."
+
+    monkeypatch.setattr(ocr_local, "extraer_pagina", ocr_controlado)
+    sesion = str(uuid4())
+    resultado = motor.cargar_archivo(sesion, "escaneo.pdf", destino.getvalue())
+    assert resultado["paginas"] == 1
+    assert resultado["paginas_ocr"] == 1
+    assert resultado["tipo_lectura"] == "ocr_local"
+    assert llamadas == [0]
+    consulta = motor.preguntar(sesion, "¿Cuántas cajas?", documento="escaneo.pdf")
+    assert consulta["estado"] == "completado"
+    assert "cinco" in consulta["respuesta"]
+
+
+def test_pdf_con_texto_seleccionable_no_invoca_ocr(monkeypatch):
+    from servicio import ocr_local
+
+    def no_debe_ejecutarse(*_args):
+        raise AssertionError("OCR innecesario para PDF con texto suficiente.")
+
+    monkeypatch.setattr(ocr_local, "extraer_pagina", no_debe_ejecutarse)
+    sesion = str(uuid4())
+    info = motor.cargar_archivo(sesion, "taller.pdf", pdf_ejemplo("taller_visual"))
+    assert info["paginas_ocr"] == 0
+    assert info["tipo_lectura"] == "texto"
