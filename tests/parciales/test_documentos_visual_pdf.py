@@ -25,7 +25,7 @@ def test_tres_documentos_tienen_pdf_con_texto(tipo):
     lector = PdfReader(BytesIO(pdf))
     assert 1 <= len(lector.pages) <= 15
     extraido = "\n".join(p.extract_text() or "" for p in lector.pages)
-    assert titulo in extraido
+    assert " ".join(titulo.split()) in " ".join(extraido.split())
     assert "ficticio" in extraido.lower()
     assert len(extraido) > 250
     assert texto
