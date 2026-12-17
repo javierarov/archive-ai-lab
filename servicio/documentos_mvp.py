@@ -171,6 +171,11 @@ def listar(sesion: str) -> list[dict]:
     ]
 
 
+def limpiar(sesion: str) -> None:
+    """Vacía los documentos en memoria de una sesión sin afectar a otras."""
+    SESIONES.pop(comprobar_sesion(sesion), None)
+
+
 def buscar(sesion: str, pregunta: str, limite: int = 3) -> list[dict]:
     consulta = palabras(pregunta)
     consulta_simple = unicodedata.normalize("NFKD", pregunta.lower())
