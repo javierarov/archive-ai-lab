@@ -14,7 +14,12 @@ fastapi==0.143.0
 uvicorn==0.46.0
 pydantic==2.13.3
 kubernetes==36.0.1
-# Lectura de PDF para el laboratorio de documentos; sin OCR.
+# Lectura de PDF y OCR local para el laboratorio de documentos.
 pypdf>=5.0,<7.0
 # PDF visuales de demostración, generados desde los mismos textos del buscador.
 reportlab>=4.2,<5.0
+
+# OCR de páginas PDF escaneadas (Tesseract corre localmente en la API).
+PyMuPDF>=1.26,<2.0
+pytesseract>=0.3.13,<0.4
+Pillow>=11.0,<13.0
