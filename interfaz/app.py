@@ -94,6 +94,7 @@ async def explorar_proxy(accion: str, request: Request):
         "ejemplo": "POST",
         "archivo": "POST",
         "preguntar": "POST",
+        "limpiar": "POST",
     }
     if accion not in rutas or rutas[accion] != request.method:
         return JSONResponse({"error": "Operación no admitida."}, status_code=404)
@@ -127,3 +128,19 @@ async def explorar_proxy(accion: str, request: Request):
             {"error": "La API documental no está disponible."},
             status_code=503,
         )
+
+
+@app.get("/explorar-documento/{tipo}")
+def explorar_documento(tipo: str):
+    """Previsualiza el PDF vectorial generado por la API, sin almacenar datos."""
+    if tipo not in {"taller_visual", "biblioteca_visual", "feria_visual"}:
+        return JSONResponse({"error": "Documento de ejemplo desconocido."}, status_code=404)
+    try:
+        with urlopen(API_URL + "/documentos/ejemplo-pdf/" + tipo, timeout=20) as resultado:
+            return Response(
+                content=resultado.read(),
+                media_type="application/pdf",
+                headers={"Content-Disposition": f'inline; filename="{tipo}.pdf"'},
+            )
+    except (HTTPError, URLError, TimeoutError):
+        return JSONResponse({"error": "No se pudo generar la vista previa."}, status_code=502)
