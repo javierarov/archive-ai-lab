@@ -16,3 +16,5 @@ pydantic==2.13.3
 kubernetes==36.0.1
 # Lectura de PDF para el laboratorio de documentos; sin OCR.
 pypdf>=5.0,<7.0
+# PDF visuales de demostración, generados desde los mismos textos del buscador.
+reportlab>=4.2,<5.0
