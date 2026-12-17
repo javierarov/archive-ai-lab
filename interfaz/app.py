@@ -100,8 +100,8 @@ async def explorar_proxy(accion: str, request: Request):
     if accion not in rutas or rutas[accion] != request.method:
         return JSONResponse({"error": "Operación no admitida."}, status_code=404)
     cuerpo = await request.body() if request.method == "POST" else None
-    if cuerpo is not None and len(cuerpo) > 3 * 1024 * 1024:
-        return JSONResponse({"error": "El archivo supera 3 MB."}, status_code=413)
+    if cuerpo is not None and len(cuerpo) > 10 * 1024 * 1024:
+        return JSONResponse({"error": "El archivo supera 10 MB."}, status_code=413)
     destino = API_URL + "/documentos/" + accion
     if request.url.query:
         destino += "?" + request.url.query
