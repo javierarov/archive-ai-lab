@@ -15,7 +15,7 @@ from typing import Any
 
 from servicio.documentos_visuales import VISUALES, texto_ejemplo
 
-MAX_ARCHIVO = 3 * 1024 * 1024
+MAX_ARCHIVO = 10 * 1024 * 1024
 MAX_DOCUMENTOS = 3
 MAX_PAGINAS = 15
 MIN_TEXTO_PAGINA = 25
@@ -139,7 +139,7 @@ def cargar_ejemplo(sesion: str, tipo: str) -> dict:
 
 def cargar_archivo(sesion: str, nombre: str, datos: bytes) -> dict:
     if not datos or len(datos) > MAX_ARCHIVO:
-        raise ValueError("El archivo debe tener entre 1 byte y 3 MB.")
+        raise ValueError("El archivo debe tener entre 1 byte y 10 MB.")
     nombre = nombre.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
     extension = nombre.lower().rsplit(".", 1)[-1]
     if extension in {"txt", "md"}:
