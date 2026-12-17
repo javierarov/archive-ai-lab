@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Pregúntale a tus documentos | Archive AI Lab</title>
+<style>
+:root{font-family:Inter,Segoe UI,system-ui,sans-serif;color:#eaeefb;background:#0e1424;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#24264a 0%,transparent 45%),#0e1424}
+header{border-bottom:1px solid #334061;background:#11192aeb;padding:17px clamp(18px,5vw,76px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:.025em;font-size:18px}.brand span{color:#b2a2ff}
+header nav a{color:#aebbd5;text-decoration:none;font-size:14px}
+main{width:min(1170px,94vw);margin:35px auto 64px}
+h1{font-size:clamp(29px,4vw,45px);margin:8px 0 12px;letter-spacing:-.035em;line-height:1.13}
+h2{font-size:18px;margin:0 0 12px}p{line-height:1.6}
+.lead{color:#b5c4de;max-width:800px;font-size:16px;margin-bottom:27px}
+.pill{font-size:12px;color:#d8cef8;background:#352957;border:1px solid #61559a;padding:7px 10px;border-radius:24px;display:inline-block}
+.layout{display:grid;grid-template-columns:minmax(260px,370px) 1fr;gap:20px}
+.panel{border:1px solid #33415c;border-radius:20px;background:#172034;padding:24px;box-shadow:0 16px 42px #05091436}
+.sub{color:#a6b5ce;font-size:14px;margin:0 0 14px}
+.cards{display:grid;gap:9px}
+button{cursor:pointer;font:inherit;transition:.16s ease;border:1px solid #66739a;border-radius:10px;background:#293653;color:#f1f2ff;padding:11px 14px}
+button:hover{background:#3c4b70}button:disabled{opacity:.45;cursor:wait}
+.example{display:flex;align-items:start;text-align:left;gap:10px;border-color:#46516e}
+.example strong{display:block;font-size:14px}.example small{display:block;font-size:12px;color:#b8c4da;margin-top:4px}
+.upload{display:block;margin-top:20px;padding:18px;border:1px dashed #7585ab;border-radius:14px;background:#1b2942;cursor:pointer;text-align:center;color:#f3efff}
+.upload input{width:100%;font-size:12px;margin-top:10px}
+.upload small{display:block;color:#afbdd7;margin-top:5px}
+.loaded{margin:16px 0;padding:12px;border:1px solid #425778;border-radius:12px;background:#10223b}
+.loaded-item{color:#cbebff;font-size:13px;padding:5px 0}
+.question{width:100%;padding:15px;min-height:114px;border:1px solid #63718d;color:white;background:#0d1729;border-radius:12px;font:inherit;resize:vertical}
+.question:focus{outline:2px solid #9b84f0;outline-offset:1px}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chip{border-radius:25px;font-size:12px;padding:7px 11px;color:#d9e3f5}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.primary{background:#967bf3;border-color:#967bf3;color:#101126;font-weight:780}
+.primary:hover{background:#baa8ff}
+label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
+.mode input{accent-color:#9c88fa}
+.note{font-size:12px;color:#9db0d1;margin:12px 0 0}
+#status{font-size:13px;margin:16px 0;color:#b4c7ef;min-height:20px}
+.result{margin-top:22px;border-top:1px solid #3b4c6b;padding-top:20px;display:none}
+.result h3{font-size:16px;margin:0 0 10px}
+.answer{background:#0d1729;border:1px solid #435474;border-radius:12px;padding:18px;color:#e6ebf7;line-height:1.65;white-space:pre-wrap;font-size:14px}
+.source{margin-top:12px;border:1px solid #465475;border-radius:12px;padding:13px;background:#1b2c45}
+.source strong{font-size:13px;color:#d9cfff}.source p{color:#bccbe4;font-size:12px;margin:8px 0 0}
+.footer{font-size:12px;color:#95a7c5;margin-top:20px;line-height:1.55}
+@media(max-width:780px){.layout{grid-template-columns:1fr}main{margin-top:24px}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ARCHIVE <span>AI LAB</span></div><nav><a href="/">Volver al laboratorio clásico</a></nav></header>
+<main>
+  <span class="pill">Experimento funcional · documentos de ejemplo ficticios</span>
+  <h1>Pregúntale a tus documentos</h1>
+  <p class="lead">Carga un PDF o un texto, haz preguntas normales y encuentra los fragmentos que respaldan cada respuesta. Puedes comenzar con uno de los ejemplos, sin instalar nada adicional ni configurar una clave de IA.</p>
+  <div class="layout">
+    <section class="panel">
+      <h2>1 · Elige un documento</h2>
+      <p class="sub">Comienza con un caso cotidiano. Los tres ejemplos son ficticios.</p>
+      <div class="cards">
+        <button class="example" data-tipo="taller"><span>🎨</span><span><strong>Bases de un taller creativo</strong><small>Fechas, precios, inscripción y materiales</small></span></button>
+        <button class="example" data-tipo="garantia"><span>☕</span><span><strong>Garantía de una cafetera</strong><small>Cobertura, plazos y requisitos</small></span></button>
+        <button class="example" data-tipo="biblioteca"><span>📚</span><span><strong>Reglas de biblioteca comunitaria</strong><small>Horarios, préstamos y renovaciones</small></span></button>
+      </div>
+      <label class="upload" for="archivo"><strong>O carga tu propio archivo</strong><small>PDF con texto seleccionable, TXT o MD · máximo 3 MB · PDF hasta 15 páginas</small>
+        <input id="archivo" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain"/>
+      </label>
+      <div class="loaded"><strong style="font-size:13px">Documentos en esta sesión</strong><div id="lista" class="loaded-item">Ninguno todavía</div></div>
+      <p class="footer">Los archivos se almacenan temporalmente en memoria del servidor, no en el repositorio. No cargues documentos personales, privados ni confidenciales. Reiniciar el servicio elimina las sesiones.</p>
+    </section>
+    <section class="panel">
+      <h2>2 · Haz tu pregunta</h2>
+      <p class="sub">No necesitas saber archivística. Prueba «¿Cuánto cuesta?» o «¿Qué necesito llevar?».</p>
+      <textarea id="pregunta" class="question" maxlength="500" placeholder="¿Qué quieres saber sobre el documento?"></textarea>
+      <div id="sugerencias" class="suggestions">
+        <button class="chip" data-pregunta="¿Cuándo es el taller?">¿Cuándo es el taller?</button>
+        <button class="chip" data-pregunta="¿Cuánto cuesta participar?">¿Cuánto cuesta?</button>
+        <button class="chip" data-pregunta="¿Necesito experiencia previa?">¿Necesito experiencia?</button>
+        <button class="chip" data-pregunta="Resume el documento">Resúmelo</button>
+      </div>
+      <div class="actions">
+        <button id="enviar" class="primary">Consultar documento</button>
+        <label class="mode"><input type="checkbox" id="gemini"/> Redactar con Gemini (opcional)</label>
+      </div>
+      <p class="note">Sin Gemini se muestran extractos pertinentes, no una respuesta inventada ni generada por IA. Al activar Gemini, los fragmentos recuperados se envían al proveedor externo; necesitas configurar una clave en tu servidor.</p>
+      <div id="status" role="status"></div>
+      <section id="resultado" class="result" aria-live="polite">
+        <h3>Respuesta</h3>
+        <div id="texto" class="answer"></div>
+        <h3 style="margin-top:20px">Fuentes utilizadas</h3>
+        <div id="fuentes"></div>
+      </section>
+    </section>
+  </div>
+</main>
+<script>
+const idClave="archive-ai-lab-docs-session";
+let sesion=sessionStorage.getItem(idClave);
+if(!sesion){sesion=crypto.randomUUID();sessionStorage.setItem(idClave,sesion);}
+const $=(id)=>document.getElementById(id);
+const estado=(mensaje)=>{$("status").textContent=mensaje;};
+async function api(accion,opts={}){
+ const respuesta=await fetch("/explorar-api/"+accion,opts);
+ const datos=await respuesta.json();
+ if(!respuesta.ok)throw Error(datos.error||"No fue posible completar la acción.");
+ return datos;
+}
+function renderLista(documentos){
+ $("lista").replaceChildren();
+ if(!documentos.length){$("lista").textContent="Ninguno todavía";return;}
+ for(const documento of documentos){
+  const item=document.createElement("div");
+  item.className="loaded-item";
+  item.textContent="✓ "+documento.nombre+" · "+documento.fragmentos+" fragmentos";
+  $("lista").appendChild(item);
+ }
+}
+async function ejemplo(tipo,silencioso=false){
+ try{
+  estado("Cargando documento de ejemplo...");
+  const respuesta=await api("ejemplo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sesion,ejemplo:tipo})});
+  renderLista(respuesta.documentos);
+  const grupos={
+   taller:["¿Cuándo es el taller?","¿Cuánto cuesta participar?","¿Necesito experiencia previa?","Resume el documento"],
+   garantia:["¿Cuánto dura la garantía?","¿Qué defectos cubre?","¿Qué debo presentar?","Resume el documento"],
+   biblioteca:["¿Cuál es el horario?","¿Cuántos libros puedo llevar?","¿Es gratuita la inscripción?","Resume el documento"]
+  };
+  document.querySelectorAll("[data-pregunta]").forEach((b,i)=>{b.dataset.pregunta=grupos[tipo][i];b.textContent=grupos[tipo][i];});
+  estado("Documento de ejemplo cargado. ¡Haz una pregunta!");
+  if(!silencioso)$("pregunta").focus();
+ }catch(e){estado("Error: "+e.message);}
+}
+document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",()=>ejemplo(b.dataset.tipo)));
+document.querySelectorAll("[data-pregunta]").forEach(b=>b.addEventListener("click",()=>{$("pregunta").value=b.dataset.pregunta;$("pregunta").focus();}));
+$("archivo").addEventListener("change",async(e)=>{
+ const archivo=e.target.files[0];if(!archivo)return;
+ try{
+  if(archivo.size>3*1024*1024)throw Error("El archivo supera 3 MB.");
+  estado("Leyendo "+archivo.name+"...");
+  const ruta="archivo?sesion="+encodeURIComponent(sesion)+"&nombre="+encodeURIComponent(archivo.name);
+  const respuesta=await api(ruta,{method:"POST",headers:{"Content-Type":archivo.type||"application/octet-stream"},body:archivo});
+  renderLista(respuesta.documentos);estado("Archivo cargado: "+archivo.name+". Ya puedes preguntar.");
+ }catch(e){estado("Error: "+e.message);}
+ e.target.value="";
+});
+$("enviar").addEventListener("click",async()=>{
+ const pregunta=$("pregunta").value.trim();
+ if(pregunta.length<3){estado("Escribe una pregunta de al menos tres caracteres.");return;}
+ const boton=$("enviar");boton.disabled=true;$("resultado").style.display="none";
+ try{
+  estado("Buscando información en tus documentos...");
+  const r=await api("preguntar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sesion,pregunta,usar_gemini:$("gemini").checked})});
+  $("texto").textContent=r.respuesta;
+  $("fuentes").replaceChildren();
+  for(const f of r.fuentes){
+    const d=document.createElement("div");d.className="source";
+    const titulo=document.createElement("strong");titulo.textContent="["+f.numero+"] "+f.titulo+", página "+f.pagina;
+    const p=document.createElement("p");p.textContent=f.texto;
+    d.append(titulo,p);$("fuentes").appendChild(d);
+  }
+  if(!r.fuentes.length)$("fuentes").textContent="Sin fragmentos citados.";
+  $("resultado").style.display="block";
+  estado("Estado: "+r.estado+" · Modo: "+(r.modo==="gemini"?"Gemini":"fragmentos, sin IA generativa"));
+ }catch(e){estado("Error: "+e.message);}
+ finally{boton.disabled=false;}
+});
+(async()=>{try{const r=await api("lista?sesion="+encodeURIComponent(sesion));renderLista(r.documentos);if(!r.documentos.length)await ejemplo("taller",true);}catch(e){estado("No se pudo conectar con la API: "+e.message);}})();
+</script>
+</body>
+</html>
