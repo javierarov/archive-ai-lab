@@ -204,7 +204,8 @@ def preguntar(sesion: str, pregunta: str, usar_gemini: bool = False) -> dict:
 
 
 def respuesta_gemini(pregunta: str, fuentes: list[dict]) -> dict:
-    if not (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
+    clave = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
+    if not clave or clave.lower() in {"tu_clave_aqui", "tu_clave_api", "changeme"}:
         raise RuntimeError("Gemini no está configurado. El modo de fragmentos funciona sin clave.")
     from langchain_google_genai import ChatGoogleGenerativeAI
     from langchain_core.messages import SystemMessage, HumanMessage
@@ -226,10 +227,13 @@ def respuesta_gemini(pregunta: str, fuentes: list[dict]) -> dict:
         temperature=0,
         max_retries=0,
     )
-    mensaje = llm.invoke([
-        SystemMessage(content=instrucciones),
-        HumanMessage(content=f"Pregunta: {pregunta}\n\nContexto documental:\n{contexto}"),
-    ])
+    try:
+        mensaje = llm.invoke([
+            SystemMessage(content=instrucciones),
+            HumanMessage(content=f"Pregunta: {pregunta}\n\nContexto documental:\n{contexto}"),
+        ])
+    except Exception as exc:
+        raise RuntimeError("Gemini no pudo responder. Revisa la clave, el modelo y la conexión.") from exc
     respuesta = mensaje.content if isinstance(mensaje.content, str) else ""
     referencias = {int(n) for n in re.findall(r"\[(\d+)\]", respuesta)}
     disponibles = {f["numero"] for f in fuentes}
