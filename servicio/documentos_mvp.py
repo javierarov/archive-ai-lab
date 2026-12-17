@@ -167,7 +167,9 @@ def listar(sesion: str) -> list[dict]:
 
 def buscar(sesion: str, pregunta: str, limite: int = 3) -> list[dict]:
     consulta = palabras(pregunta)
-    generica = bool(re.search(r"\b(resumen|resume|resumir|trata|contenido|principal)\b", pregunta.lower()))
+    consulta_simple = unicodedata.normalize("NFKD", pregunta.lower())
+    consulta_simple = "".join(x for x in consulta_simple if not unicodedata.combining(x))
+    generica = bool(re.search(r"\b(resum\w*|trat\w*|contenido|principal)\b", consulta_simple))
     candidatos = []
     for documento in SESIONES.get(comprobar_sesion(sesion), []):
         titulo_tokens = palabras(documento["nombre"])
