@@ -62,15 +62,16 @@ es esta estas este estos fue ha hay la las le les lo los me mi mis no o para por
 que quien se si su sus te tiene un una uno unos y ya sobre puedo puedes podria
 necesito quiero dime explica indicame segun cual cuales acerca""".split())
 SINONIMOS = {
-    "fecha": {"cuando", "dia", "dias", "fecha", "plazo", "vence", "vencimiento"},
-    "precio": {"precio", "valor", "costo", "cuanto", "pagar", "gratuito", "gratis", "cobro"},
+    "fecha": {"cuando", "dia", "dias", "fecha", "plazo", "vence", "vencimiento", "sabado", "lunes", "martes", "miercoles", "jueves", "viernes", "domingo", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"},
+    "precio": {"precio", "valor", "costo", "cuanto", "cuesta", "vale", "pagar", "gratuito", "gratis", "cobro"},
     "inscripcion": {"inscribir", "inscribirme", "inscripcion", "registrar", "postular", "cupos"},
     "lugar": {"donde", "ubicacion", "direccion", "lugar", "sede"},
     "horario": {"horario", "hora", "horas", "abre", "abierto", "cierra"},
     "requisito": {"requisito", "documentos", "necesito", "llevar", "obligatorio"},
     "devolucion": {"devolver", "devolucion", "reembolso", "cancelar"},
-    "garantia": {"garantia", "fallas", "defectos", "reparacion"},
+    "garantia": {"garantia", "fallas", "defectos", "reparacion", "cobertura"},
     "prestamo": {"prestamo", "pedir", "libros", "renovar"},
+    "duracion": {"duracion", "dura", "durante", "meses", "semanas"},
 }
 
 def palabras(texto: str) -> set[str]:
