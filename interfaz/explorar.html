@@ -80,7 +80,7 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
         <button class="example" data-tipo="feria_visual"><span>☕</span><span><strong>Programa de feria barrial</strong><small>Actividades, fechas y participación</small></span></button>
         <button class="example" data-tipo="biblioteca_visual"><span>📚</span><span><strong>Reglamento de biblioteca comunitaria</strong><small>Horarios, préstamos y multas</small></span></button>
       </div>
-      <label class="upload" for="archivo"><strong>Seleccionar un PDF real para analizar</strong><small>PDF digital o escaneado con OCR local, TXT o MD · máximo 3 MB · PDF hasta 15 páginas</small>
+      <label class="upload" for="archivo"><strong>Seleccionar un PDF real para analizar</strong><small>PDF digital o escaneado con OCR local, TXT o MD · máximo 10 MB · PDF hasta 15 páginas</small>
         <input id="archivo" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain"/>
       </label>
       <div class="loaded"><strong style="font-size:13px">Documentos en esta sesión</strong><div id="lista" class="loaded-item">Ninguno todavía</div><button type="button" id="limpiar" class="clear">Limpiar sesión y cargar otro PDF</button></div>
@@ -254,7 +254,7 @@ $("limpiar").addEventListener("click",async()=>{
 $("archivo").addEventListener("change",async(e)=>{
  const archivo=e.target.files[0];if(!archivo)return;
  try{
-  if(archivo.size>3*1024*1024)throw Error("El archivo supera 3 MB.");
+  if(archivo.size>10*1024*1024)throw Error("El archivo supera 10 MB.");
   estado("Leyendo "+archivo.name+"...");
   const ruta="archivo?sesion="+encodeURIComponent(sesion)+"&nombre="+encodeURIComponent(archivo.name);
   const respuesta=await api(ruta,{
