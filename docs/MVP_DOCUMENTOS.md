@@ -2,15 +2,19 @@
 
 Esta versión añade una tarea comprensible para cualquier persona: **consultar documentos cotidianos**. Mantiene el nombre Archive AI Lab y no sustituye ni altera el endpoint histórico `POST /consultar`, que sigue siendo parte de la evidencia del Gate 3.
 
-## Cómo probarlo
+## Cómo probar con un documento real (prioridad actual)
 
-1. Actualiza el repositorio a la rama `feature/gate3-preguntale-documentos`.
-2. Ejecuta `docker compose up -d --build --wait --wait-timeout 120`.
-3. Abre **http://127.0.0.1:8088/explorar**.
-4. El documento ficticio «Bases de un taller creativo» se carga automáticamente al abrir la página. Un visor PDF muestra su apariencia al lado de las preguntas, con texto seleccionable.
-5. Pregunta «¿Cuándo es el taller?», «¿Cuánto cuesta?» o «¿Necesito experiencia previa?».
-6. Prueba «Reglamento de biblioteca comunitaria» y «Programa de feria barrial de oficios», o carga un PDF con texto seleccionable, TXT o MD. Se pueden abrir y descargar los PDF de ejemplo desde el visor.
-7. Para contrastar el caso fuera de alcance, pregunta «¿Cuál es la masa de Júpiter?». Si ya cargaste tres ejemplos, usa «Limpiar sesión y cargar otro PDF» antes de subir tu propio archivo.
+1. Actualiza la rama `feature/gate3-preguntale-documentos`.
+2. Si quieres respuestas redactadas por IA, crea un archivo local `.env` en la raíz con `GEMINI_API_KEY=<tu clave>`. Nunca compartas la clave ni la subas a Git.
+3. Ejecuta `docker compose up -d --build --wait --wait-timeout 120`.
+4. Abre **http://127.0.0.1:8088/explorar** y carga un PDF propio no sensible (digital o escaneado).
+5. Si el PDF tiene páginas sin texto seleccionable, Tesseract procesa esas páginas por OCR local y muestra el número de páginas recuperadas.
+6. Selecciona el documento cargado. Si Gemini está configurado, la opción «Responder con Gemini» se activará automáticamente. Haz preguntas específicas y coteja citas y páginas con el visor PDF.
+7. Pregunta por un dato que no figure en el documento: la aplicación debe abstenerse y no reutilizar otro documento de la sesión.
+
+Los tres casos ficticios siguen disponibles como referencia secundaria; **ya no se cargan automáticamente**. PDF externos: **hasta 10 MB, máximo 15 páginas**. Tesseract requiere tiempo adicional al procesar imágenes; la primera construcción de Docker descarga paquetes del sistema.
+
+**Importante**: el modo `ARCHIVE_AI_MODO=demo` de la API histórica `/consultar` es independiente de la pantalla `/explorar`. Allí, «Responder con Gemini» realiza una invocación real si está configurada la clave. La extracción OCR es local, pero los fragmentos se transmiten a Gemini al preguntar con esa opción habilitada.
 
 ## Tres documentos visuales verificables
 
@@ -26,19 +30,19 @@ Los PDF de ejemplo son **PDF vectoriales con texto real**, no escaneos; se gener
 
 **Prueba de carga real:** el script `python verificar_pdf_mvp.py`, con Docker Compose activo, genera cada PDF a través de la API, comprueba que su texto sea extraíble, lo sube como documento nuevo por HTTP, hace una pregunta y confirma que su vista previa está accesible desde el navegador (**12 comprobaciones**). Esta prueba no necesita Gemini ni OCR.
 
-Se pueden probar también PDF externos: su archivo debe contener texto seleccionable (no basta con una imagen).
+Se pueden probar PDF externos tanto digitales como escaneados. El visor muestra el PDF original, pero la capa de texto de OCR se conserva para las consultas, no se incrusta en el archivo visualizado.
 
 ## Dos modos, sin confundirlos
 
 - **Extractivo, sin clave**: compara palabras y temas de la pregunta con párrafos de los documentos; muestra citas textuales ordenadas por pertinencia. No utiliza Gemini, embeddings ni generación de texto. No intenta disfrazarse de IA.
-- **Gemini, opcional**: envía la pregunta y los fragmentos seleccionados a Gemini; devuelve una respuesta redactada con citas que se validan, con controles limitados sobre años y porcentajes. Requiere `GEMINI_API_KEY` válida y conectividad. **No se ha validado aún con una cuenta real.** Los documentos enviados pueden salir del equipo: usar solo material público o ficticio.
+- **Gemini, activado cuando está configurado**: envía la pregunta y los fragmentos seleccionados a Gemini; devuelve una respuesta redactada con citas que se validan, con controles limitados sobre años y porcentajes. Requiere `GEMINI_API_KEY` válida y conectividad. **No se ha validado aún con una cuenta real.** Los documentos enviados pueden salir del equipo: usar solo material público o ficticio.
 
 La recuperación de esta función nueva es **léxica y local**, no usa ChromaDB. El flujo anterior ChromaDB + Gemini de las unidades del curso permanece separado.
 
 ## Alcance y seguridad
 
-- Máximo tres documentos por sesión y **3 MB por archivo**.
-- PDF de hasta quince páginas, siempre que el texto pueda seleccionarse. Los escaneos necesitan OCR, que este MVP no incorpora.
+- Máximo tres documentos por sesión y **10 MB por archivo**.
+- PDF de hasta quince páginas. Páginas sin texto suficiente pasan por OCR local (Tesseract español/inglés). Los resultados pueden degradarse por baja resolución, escritura manuscrita o mala calidad de imagen.
 - Los archivos quedan temporalmente **en memoria de la API** y desaparecen al reiniciar el contenedor. No son persistidos en Git, disco ni índice ChromaDB.
 - La sesión es un identificador aleatorio que guarda el navegador en `sessionStorage`. No es autenticación.
 - La aplicación es un laboratorio local, no cuenta con control de acceso institucional y no debe exponerse públicamente ni recibir información confidencial.
@@ -68,6 +72,7 @@ No se deben reutilizar resultados históricos de la rama principal como si hubie
 - `GET /documentos/lista?sesion=<UUID>`: lista documentos de una sesión.
 - `POST /documentos/ejemplo`: JSON `{"sesion":"<UUID>","ejemplo":"taller"}` (también `garantia` y `biblioteca`).
 - `POST /documentos/archivo?sesion=<UUID>&nombre=archivo.pdf`: cuerpo binario PDF, TXT o MD.
-- `POST /documentos/preguntar`: JSON `{"sesion":"<UUID>","pregunta":"¿Cuánto cuesta?","usar_gemini":false}`.
+- `POST /documentos/preguntar`: JSON `{"sesion":"<UUID>","documento":"nombre exacto del documento activo","pregunta":"¿Cuánto cuesta?","usar_gemini":true}`.
+- `GET /documentos/configuracion`: informa si Gemini está disponible (sin exponer credenciales) y si OCR local está habilitado.
 
 La interfaz sirve de proxy a estos endpoints y evita configuraciones de CORS para el usuario local.
