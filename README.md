@@ -417,7 +417,7 @@ el índice se monta desde el equipo local en `/app/vectorstore`. No está inclui
 ### Cómo arrancar
 
 ```powershell
-docker compose up -d --build
+docker compose up -d --build --wait --wait-timeout 120
 ```
 
 ### Cómo comprobar el funcionamiento
