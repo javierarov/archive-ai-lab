@@ -21,10 +21,10 @@ Mostrar API e interfaz saludables. El nuevo módulo usa los mismos dos contenedo
 
 ## 3. Camino feliz y utilidad cotidiana (35–45 s)
 
-1. Abrir la nueva interfaz: el ejemplo de «Bases del Taller de Miniaturas» se carga automáticamente.
-2. Preguntar «¿Cuánto cuesta participar?». Mostrar la respuesta extractiva y el párrafo que dice `$12.000`.
-3. Preguntar «¿Cuándo es el taller?». Mostrar el fragmento que menciona el 24 de abril de 2027.
-4. Si la carga PDF ha sido verificada localmente, subir un PDF de prueba con texto seleccionable y volver a preguntar.
+1. Abrir la nueva interfaz: el ejemplo visual de «Bases de un taller creativo» se carga automáticamente, con el PDF visible en pantalla.
+2. Preguntar «¿Cuánto cuesta la inscripción?». Mostrar la respuesta extractiva y el párrafo del PDF que dice `$12.000`.
+3. Preguntar «¿Cuándo es el taller?». Mostrar el fragmento que menciona el 18 de enero de 2027.
+4. Utilizar «Limpiar sesión y cargar otro PDF», subir un PDF de prueba con texto seleccionable y volver a preguntar. Confirmar antes la prueba HTTP real con `python verificar_pdf_mvp.py`.
 
 Decir claramente: **«En el modo sin clave, el sistema busca y enseña fragmentos; no genera texto con IA. Gemini es opcional y debe probarse con credenciales válidas antes de mostrarlo como funcional.»**
 
