@@ -3,6 +3,7 @@
 
 import argparse
 import json
+from src.fundamentacion_b43 import cifras_no_respaldadas
 import os
 import re
 import time
@@ -297,6 +298,22 @@ def consultar(pregunta, recuperar, generar, k=3):
                         fuentes_disponibles
                     )
                 ):
+                    return resultado(
+                        "sin_citas_verificables",
+                        RESPUESTA_SIN_CITAS,
+                        [],
+                    )
+
+                # Bloque 43: cotejo acotado de cifras tras validar citas.
+                no_respaldadas = cifras_no_respaldadas(
+                    contenido, preparacion["contexto"]
+                )
+                if no_respaldadas:
+                    registrar_evento(
+                        "error_consulta",
+                        nivel="WARNING",
+                        motivo="cifra_sin_respaldo",
+                    )
                     return resultado(
                         "sin_citas_verificables",
                         RESPUESTA_SIN_CITAS,
