@@ -10,15 +10,30 @@
 header{border-bottom:1px solid #334061;background:#11192aeb;padding:17px clamp(18px,5vw,76px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .brand{font-weight:850;letter-spacing:.025em;font-size:18px}.brand span{color:#b2a2ff}
 header nav a{color:#aebbd5;text-decoration:none;font-size:14px}
-main{width:min(1170px,94vw);margin:35px auto 64px}
+main{width:min(1450px,96vw);margin:28px auto 64px}
 h1{font-size:clamp(29px,4vw,45px);margin:8px 0 12px;letter-spacing:-.035em;line-height:1.13}
 h2{font-size:18px;margin:0 0 12px}p{line-height:1.6}
 .lead{color:#b5c4de;max-width:800px;font-size:16px;margin-bottom:27px}
 .pill{font-size:12px;color:#d8cef8;background:#352957;border:1px solid #61559a;padding:7px 10px;border-radius:24px;display:inline-block}
-.layout{display:grid;grid-template-columns:minmax(350px,47%) minmax(0,1fr);gap:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr);gap:20px;align-items:start}
 .panel{border:1px solid #33415c;border-radius:20px;background:#172034;padding:24px;box-shadow:0 16px 42px #05091436}
 .sub{color:#a6b5ce;font-size:14px;margin:0 0 14px}
 .cards{display:grid;gap:9px}
+.panel-selector{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:18px;row-gap:8px}
+.panel-selector h2,.panel-selector .sub,.panel-selector .footer{grid-column:1/-1}
+.panel-selector .cards{grid-column:1;grid-row:3/span 2}
+.panel-selector .upload{grid-column:2;grid-row:3;margin:0}
+.panel-selector .loaded{grid-column:2;grid-row:4;margin:0}
+.panel-viewer{padding:16px;position:sticky;top:12px}
+.panel-viewer .vista{margin:12px 0 0}
+.panel-viewer .vista iframe{height:min(72vh,840px)}
+.panel-consulta{min-width:0}
+.active-doc{font-size:13px;color:#c4b8ff;background:#241f3f;padding:9px 12px;border-radius:10px;overflow-wrap:anywhere}
+.doc-option{width:100%;text-align:left;margin-top:6px;font-size:12px;padding:8px 10px;background:#182f4b}
+.doc-option[aria-pressed="true"]{border-color:#a78bfa;background:#373163;color:#fff}
+.example[aria-pressed="true"]{border-color:#a78bfa;background:#373163}
+.viewer-empty{padding:32px 18px;text-align:center;color:#b1c0d8;font-size:14px;line-height:1.55}
+
 button{cursor:pointer;font:inherit;transition:.16s ease;border:1px solid #66739a;border-radius:10px;background:#293653;color:#f1f2ff;padding:11px 14px}
 button:hover{background:#3c4b70}button:disabled{opacity:.45;cursor:wait}
 .example{display:flex;align-items:start;text-align:left;gap:10px;border-color:#46516e}
@@ -44,9 +59,9 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
 .answer{background:#0d1729;border:1px solid #435474;border-radius:12px;padding:18px;color:#e6ebf7;line-height:1.65;white-space:pre-wrap;font-size:14px}
 .source{margin-top:12px;border:1px solid #465475;border-radius:12px;padding:13px;background:#1b2c45}
 .source strong{font-size:13px;color:#d9cfff}.source p{color:#bccbe4;font-size:12px;margin:8px 0 0}
-.vista{margin:16px 0 4px;border:1px solid #405577;border-radius:14px;overflow:hidden;background:#10182c}.vista-head{padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.vista-head strong{font-size:13px}.vista-head a{font-size:12px;color:#c3b5ff}.vista iframe{width:100%;height:485px;border:0;background:#fff;display:block}.clear{font-size:12px;padding:6px 10px;margin-top:10px}
+.vista{margin:16px 0 4px;border:1px solid #405577;border-radius:14px;overflow:hidden;background:#10182c}.vista-head{padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.vista-head strong{font-size:13px}.vista-head a{font-size:12px;color:#c3b5ff}.vista iframe{width:100%;height:485px;border:0;background:#fff;display:none}.clear{font-size:12px;padding:6px 10px;margin-top:10px}
 .footer{font-size:12px;color:#95a7c5;margin-top:20px;line-height:1.55}
-@media(max-width:780px){.layout{grid-template-columns:1fr}main{margin-top:24px}.panel{padding:18px}}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.panel-selector{display:block}.panel-selector .upload{margin-top:14px}.panel-selector .loaded{margin-top:14px}.panel-viewer{position:static}.panel-viewer .vista iframe{height:480px}main{margin-top:24px}.panel{padding:18px}}
 </style>
 </head>
 <body>
@@ -56,7 +71,7 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
   <h1>Pregúntale a tus documentos</h1>
   <p class="lead">Carga un PDF o un texto, haz preguntas normales y encuentra los fragmentos que respaldan cada respuesta. Puedes comenzar con uno de los ejemplos, sin instalar nada adicional ni configurar una clave de IA.</p>
   <div class="layout">
-    <section class="panel">
+    <section class="panel panel-selector">
       <h2>1 · Elige un documento</h2>
       <p class="sub">Comienza con un caso cotidiano. Los tres ejemplos son ficticios.</p>
       <div class="cards">
@@ -68,14 +83,18 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
         <input id="archivo" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain"/>
       </label>
       <div class="loaded"><strong style="font-size:13px">Documentos en esta sesión</strong><div id="lista" class="loaded-item">Ninguno todavía</div><button type="button" id="limpiar" class="clear">Limpiar sesión y cargar otro PDF</button></div>
-      <section class="vista" aria-label="Vista previa del documento">
-        <div class="vista-head"><strong>Vista del documento</strong><a id="descarga" href="#" target="_blank" rel="noopener">Abrir o descargar PDF</a></div>
-        <iframe id="visor" title="Documento con texto seleccionable"></iframe>
-      </section>
       <p class="footer">Los archivos se almacenan temporalmente en memoria del servidor, no en el repositorio. No cargues documentos personales, privados ni confidenciales. Reiniciar el servicio elimina las sesiones.</p>
     </section>
-    <section class="panel">
+    <section class="panel panel-viewer" aria-label="Vista previa del documento">
+      <div class="vista-head"><strong id="tituloVista">Vista del documento</strong><a id="descarga" target="_blank" rel="noopener" hidden>Abrir o descargar PDF</a></div>
+      <div class="vista">
+        <iframe id="visor" title="Documento con texto seleccionable"></iframe>
+        <div id="visorAviso" class="viewer-empty">Selecciona un documento para verlo aquí.</div>
+      </div>
+    </section>
+    <section class="panel panel-consulta">
       <h2>2 · Haz tu pregunta</h2>
+      <p id="docEnConsulta" class="active-doc">Selecciona un documento para hacer consultas.</p>
       <p class="sub">No necesitas saber archivística. Prueba «¿Cuánto cuesta?» o «¿Qué necesito llevar?».</p>
       <textarea id="pregunta" class="question" maxlength="500" placeholder="¿Qué quieres saber sobre el documento?"></textarea>
       <div id="sugerencias" class="suggestions">
