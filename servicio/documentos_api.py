@@ -67,7 +67,7 @@ async def archivo(request: Request):
         sesion = request.query_params.get("sesion", "")
         nombre = unquote(request.query_params.get("nombre", ""))
         if request.headers.get("content-length") and int(request.headers["content-length"]) > motor.MAX_ARCHIVO:
-            raise ValueError("El archivo excede el límite de 3 MB.")
+            raise ValueError("El archivo excede el límite de 10 MB.")
         datos = await request.body()
         resultado = motor.cargar_archivo(sesion, nombre, datos)
         return {"documento": resultado, "documentos": motor.listar(sesion)}
