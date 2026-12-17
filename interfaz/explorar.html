@@ -123,59 +123,130 @@ const idClave="archive-ai-lab-docs-session";
 let sesion=sessionStorage.getItem(idClave);
 if(!sesion){sesion=crypto.randomUUID();sessionStorage.setItem(idClave,sesion);}
 const $=(id)=>document.getElementById(id);
-let vistaLocal=null;
-function mostrarVista(url,local=false){
- if(vistaLocal){URL.revokeObjectURL(vistaLocal);vistaLocal=null;}
- if(local)vistaLocal=url;
- $("visor").src=url;$("descarga").href=url;
-}
-function borrarVista(){
- if(vistaLocal){URL.revokeObjectURL(vistaLocal);vistaLocal=null;}
- $("visor").removeAttribute("src");$("descarga").removeAttribute("href");
-}
+const conocidos={
+ "Bases de un taller creativo":"taller_visual",
+ "Reglamento de préstamo de biblioteca comunitaria":"biblioteca_visual",
+ "Programa de feria barrial de oficios":"feria_visual"
+};
+const grupos={
+ taller_visual:["¿Cuándo es el taller?","¿Cuánto cuesta participar?","¿Qué debo llevar?","Resume el documento"],
+ feria_visual:["¿Cuándo es la feria?","¿Es gratuita la entrada?","¿A qué hora empiezan las actividades?","Resume el documento"],
+ biblioteca_visual:["¿Cuántos libros puedo pedir?","¿Cuánto dura el préstamo?","¿Hay multas por atraso?","Resume el documento"]
+};
+const preguntasGenerales=["¿De qué trata este documento?","¿Cuáles son los puntos importantes?","¿Qué fechas menciona?","Resume el documento"];
+let documentoActivo=null;
+let documentosCargados=[];
+const vistasLocales=new Map();
 const estado=(mensaje)=>{$("status").textContent=mensaje;};
+
+function mostrarVista(url){
+ $("visor").src=url;
+ $("visor").style.display="block";
+ $("visorAviso").hidden=true;
+ $("descarga").hidden=false;
+ $("descarga").href=url;
+}
+function borrarVista(mensaje="Selecciona un documento para verlo aquí."){
+ $("visor").removeAttribute("src");
+ $("visor").style.display="none";
+ $("visorAviso").hidden=false;
+ $("visorAviso").textContent=mensaje;
+ $("descarga").hidden=true;
+ $("descarga").removeAttribute("href");
+}
+function liberarVistasLocales(){
+ for(const url of vistasLocales.values())URL.revokeObjectURL(url);
+ vistasLocales.clear();
+}
 async function api(accion,opts={}){
  const respuesta=await fetch("/explorar-api/"+accion,opts);
  const datos=await respuesta.json();
  if(!respuesta.ok)throw Error(datos.error||"No fue posible completar la acción.");
  return datos;
 }
+function actualizarSugerencias(tipo){
+ const preguntas=grupos[tipo]||preguntasGenerales;
+ document.querySelectorAll("[data-pregunta]").forEach((b,i)=>{
+  b.dataset.pregunta=preguntas[i];
+  b.textContent=preguntas[i];
+ });
+}
 function renderLista(documentos){
+ documentosCargados=[...documentos];
  $("lista").replaceChildren();
- if(!documentos.length){$("lista").textContent="Ninguno todavía";return;}
- for(const documento of documentos){
-  const item=document.createElement("div");
-  item.className="loaded-item";
-  item.textContent="✓ "+documento.nombre+" · "+documento.fragmentos+" fragmentos";
-  $("lista").appendChild(item);
+ if(!documentos.length){
+  $("lista").textContent="Ninguno todavía";
+ }else{
+  for(const documento of documentos){
+   const item=document.createElement("button");
+   item.type="button";
+   item.className="doc-option";
+   item.textContent=documento.nombre+" · "+documento.fragmentos+" fragmentos";
+   item.setAttribute("aria-pressed",String(documento.nombre===documentoActivo));
+   item.addEventListener("click",()=>activarDocumento(documento.nombre));
+   $("lista").appendChild(item);
+  }
  }
+ document.querySelectorAll("[data-tipo]").forEach(b=>{
+  const activo=conocidos[documentoActivo]===b.dataset.tipo;
+  b.setAttribute("aria-pressed",String(activo));
+ });
+}
+function activarDocumento(nombre){
+ if(!documentosCargados.some(d=>d.nombre===nombre)){
+  estado("Ese documento ya no está disponible en la sesión.");
+  return;
+ }
+ documentoActivo=nombre;
+ renderLista(documentosCargados);
+ $("docEnConsulta").textContent="Documento seleccionado: "+nombre;
+ $("tituloVista").textContent=nombre;
+ const tipo=conocidos[nombre];
+ actualizarSugerencias(tipo);
+ if(vistasLocales.has(nombre)){
+  mostrarVista(vistasLocales.get(nombre));
+ }else if(tipo){
+  mostrarVista("/explorar-documento/"+tipo);
+ }else{
+  borrarVista("La vista del archivo original no se conserva al recargar la página. Puedes seguir consultando su texto o volver a cargar el PDF para visualizarlo.");
+ }
+ $("pregunta").value="";
+ $("resultado").style.display="none";
+ estado("Todas las preguntas se limitarán a: "+nombre);
 }
 async function ejemplo(tipo,silencioso=false){
  try{
   estado("Cargando documento de ejemplo...");
-  const respuesta=await api("ejemplo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sesion,ejemplo:tipo})});
+  const respuesta=await api("ejemplo",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({sesion,ejemplo:tipo})
+  });
   renderLista(respuesta.documentos);
-  const grupos={
-   taller_visual:["¿Cuándo es el taller?","¿Cuánto cuesta participar?","¿Qué debo llevar?","Resume el documento"],
-   feria_visual:["¿Cuándo es la feria?","¿Es gratuita la entrada?","¿A qué hora empiezan las actividades?","Resume el documento"],
-   biblioteca_visual:["¿Cuántos libros puedo pedir?","¿Cuánto dura el préstamo?","¿Hay multas por atraso?","Resume el documento"],
-   taller:["¿Cuándo es el taller?","¿Cuánto cuesta participar?","¿Necesito experiencia previa?","Resume el documento"],
-   garantia:["¿Cuánto dura la garantía?","¿Qué defectos cubre?","¿Qué debo presentar?","Resume el documento"],
-   biblioteca:["¿Cuál es el horario?","¿Cuántos libros puedo llevar?","¿Es gratuita la inscripción?","Resume el documento"]
-  };
-  if(grupos[tipo]){document.querySelectorAll("[data-pregunta]").forEach((b,i)=>{b.dataset.pregunta=grupos[tipo][i];b.textContent=grupos[tipo][i];});}
-  if(tipo.endsWith("_visual"))mostrarVista("/explorar-documento/"+tipo);
-  $("resultado").style.display="none";
-  estado("Documento de ejemplo cargado. ¡Haz una pregunta!");
+  activarDocumento(respuesta.documento.nombre);
+  estado("Documento de ejemplo cargado. Ya puedes consultar únicamente este documento.");
   if(!silencioso)$("pregunta").focus();
  }catch(e){estado("Error: "+e.message);}
 }
 document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",()=>ejemplo(b.dataset.tipo)));
-document.querySelectorAll("[data-pregunta]").forEach(b=>b.addEventListener("click",()=>{$("pregunta").value=b.dataset.pregunta;$("pregunta").focus();}));
+document.querySelectorAll("[data-pregunta]").forEach(b=>b.addEventListener("click",()=>{
+ $("pregunta").value=b.dataset.pregunta;
+ $("pregunta").focus();
+}));
 $("limpiar").addEventListener("click",async()=>{
  try{
-  const r=await api("limpiar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sesion})});
-  renderLista(r.documentos);borrarVista();$("resultado").style.display="none";
+  const r=await api("limpiar",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({sesion})
+  });
+  liberarVistasLocales();
+  documentoActivo=null;
+  renderLista(r.documentos);
+  borrarVista();
+  $("tituloVista").textContent="Vista del documento";
+  $("docEnConsulta").textContent="Selecciona un documento para hacer consultas.";
+  $("pregunta").value="";
+  $("resultado").style.display="none";
+  actualizarSugerencias(null);
   estado("Sesión vaciada. Puedes cargar hasta tres documentos nuevos.");
  }catch(e){estado("Error: "+e.message);}
 });
@@ -185,45 +256,62 @@ $("archivo").addEventListener("change",async(e)=>{
   if(archivo.size>3*1024*1024)throw Error("El archivo supera 3 MB.");
   estado("Leyendo "+archivo.name+"...");
   const ruta="archivo?sesion="+encodeURIComponent(sesion)+"&nombre="+encodeURIComponent(archivo.name);
-  const respuesta=await api(ruta,{method:"POST",headers:{"Content-Type":archivo.type||"application/octet-stream"},body:archivo});
+  const respuesta=await api(ruta,{
+   method:"POST",headers:{"Content-Type":archivo.type||"application/octet-stream"},
+   body:archivo
+  });
+  const nombre=respuesta.documento.nombre;
+  if(vistasLocales.has(nombre))URL.revokeObjectURL(vistasLocales.get(nombre));
+  vistasLocales.delete(nombre);
+  if(/\.pdf$/i.test(nombre))vistasLocales.set(nombre,URL.createObjectURL(archivo));
   renderLista(respuesta.documentos);
-  mostrarVista(URL.createObjectURL(archivo),true);
-  $("resultado").style.display="none";
-  estado("Archivo cargado: "+archivo.name+". Ya puedes preguntar.");
+  activarDocumento(nombre);
+  if(!/\.pdf$/i.test(nombre))borrarVista("El documento de texto está disponible para preguntas, pero no tiene una vista PDF.");
+  estado("Archivo cargado: "+nombre+". Las preguntas se limitarán a este archivo.");
  }catch(e){estado("Error: "+e.message);}
  e.target.value="";
 });
 $("enviar").addEventListener("click",async()=>{
  const pregunta=$("pregunta").value.trim();
+ if(!documentoActivo){estado("Selecciona un documento antes de preguntar.");return;}
  if(pregunta.length<3){estado("Escribe una pregunta de al menos tres caracteres.");return;}
- const boton=$("enviar");boton.disabled=true;$("resultado").style.display="none";
+ const nombreConsultado=documentoActivo;
+ const boton=$("enviar");
+ boton.disabled=true;
+ $("resultado").style.display="none";
  try{
-  estado("Buscando información en tus documentos...");
-  const r=await api("preguntar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sesion,pregunta,usar_gemini:$("gemini").checked})});
+  estado("Buscando únicamente en "+nombreConsultado+"...");
+  const r=await api("preguntar",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({sesion,pregunta,documento:nombreConsultado,usar_gemini:$("gemini").checked})
+  });
+  if(nombreConsultado!==documentoActivo)return;
   $("texto").textContent=r.respuesta;
   $("fuentes").replaceChildren();
   for(const f of r.fuentes){
-    const d=document.createElement("div");d.className="source";
-    const titulo=document.createElement("strong");titulo.textContent="["+f.numero+"] "+f.titulo+", página "+f.pagina;
-    const p=document.createElement("p");p.textContent=f.texto;
-    d.append(titulo,p);$("fuentes").appendChild(d);
+   const d=document.createElement("div");
+   d.className="source";
+   const titulo=document.createElement("strong");
+   titulo.textContent="["+f.numero+"] "+f.titulo+", página "+f.pagina;
+   const p=document.createElement("p");
+   p.textContent=f.texto;
+   d.append(titulo,p);
+   $("fuentes").appendChild(d);
   }
   if(!r.fuentes.length)$("fuentes").textContent="Sin fragmentos citados.";
   $("resultado").style.display="block";
-  estado("Estado: "+r.estado+" · Modo: "+(r.modo==="gemini"?"Gemini":"fragmentos, sin IA generativa"));
- }catch(e){estado("Error: "+e.message);}
+  estado("Estado: "+r.estado+" · Documento: "+nombreConsultado+" · Modo: "+(r.modo==="gemini"?"Gemini":"fragmentos, sin IA generativa"));
+ }catch(e){if(nombreConsultado===documentoActivo)estado("Error: "+e.message);}
  finally{boton.disabled=false;}
 });
-(async()=>{try{const r=await api("lista?sesion="+encodeURIComponent(sesion));renderLista(r.documentos);if(!r.documentos.length)await ejemplo("taller_visual",true);
-else {
- const conocidos={
-  "Bases de un taller creativo":"taller_visual",
-  "Reglamento de préstamo de biblioteca comunitaria":"biblioteca_visual",
-  "Programa de feria barrial de oficios":"feria_visual"
- };
- const primero=r.documentos.find(d=>conocidos[d.nombre]);
- if(primero)mostrarVista("/explorar-documento/"+conocidos[primero.nombre]);
-}}catch(e){estado("No se pudo conectar con la API: "+e.message);}})();
+(async()=>{
+ try{
+  const r=await api("lista?sesion="+encodeURIComponent(sesion));
+  renderLista(r.documentos);
+  if(!r.documentos.length)await ejemplo("taller_visual",true);
+  else activarDocumento(r.documentos[r.documentos.length-1].nombre);
+ }catch(e){estado("No se pudo conectar con la API: "+e.message);}
+})();
 </script>
 </body>
 </html>
