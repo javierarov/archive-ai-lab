@@ -14,3 +14,5 @@ fastapi==0.143.0
 uvicorn==0.46.0
 pydantic==2.13.3
 kubernetes==36.0.1
+# Lectura de PDF para el laboratorio de documentos; sin OCR.
+pypdf>=5.0,<7.0
