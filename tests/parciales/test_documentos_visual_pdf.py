@@ -84,3 +84,29 @@ def test_las_tres_opciones_son_distintas_y_no_sustituyen_legacy():
         assert tipo in motor.EJEMPLOS
     for legado in ("taller", "biblioteca", "garantia"):
         assert legado in motor.EJEMPLOS
+
+
+def test_la_busqueda_solo_consulta_el_documento_seleccionado():
+    sesion = str(uuid4())
+    motor.cargar_ejemplo(sesion, "taller_visual")
+    motor.cargar_ejemplo(sesion, "biblioteca_visual")
+    documentos = motor.listar(sesion)
+    taller = next(d["nombre"] for d in documentos if "taller" in d["nombre"].lower())
+    biblioteca = next(d["nombre"] for d in documentos if "biblioteca" in d["nombre"].lower())
+
+    precio = motor.preguntar(sesion, "¿Cuánto cuesta la inscripción?", documento=taller)
+    assert precio["estado"] == "completado"
+    assert "12.000" in precio["respuesta"]
+    assert all(f["titulo"] == taller for f in precio["fuentes"])
+
+    prestamo = motor.preguntar(sesion, "¿Cuánto dura el préstamo?", documento=biblioteca)
+    assert prestamo["estado"] == "completado"
+    assert all(f["titulo"] == biblioteca for f in prestamo["fuentes"])
+    assert "12.000" not in prestamo["respuesta"]
+
+
+def test_no_se_pueden_consultar_documentos_ajenos_a_la_sesion():
+    sesion = str(uuid4())
+    motor.cargar_ejemplo(sesion, "biblioteca_visual")
+    with pytest.raises(ValueError, match="no pertenece"):
+        motor.preguntar(sesion, "¿Cuánto dura el préstamo?", documento="Otro PDF")
