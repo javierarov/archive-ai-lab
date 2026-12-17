@@ -6,7 +6,9 @@
 
 **¿Tienes un PDF o un texto y quieres entenderlo sin leerlo completo?** Abre **http://127.0.0.1:8088/explorar** después de levantar Docker Compose.
 
-Puedes probar tres documentos ficticios (taller creativo, garantía y biblioteca) o cargar un PDF, TXT o MD. Formula preguntas sencillas: «¿Cuándo es?», «¿Cuánto cuesta?» o «¿Qué debo llevar?». El modo sin clave muestra extractos pertinentes con su fuente, **no respuestas generadas por IA**. La redacción con Gemini es opcional, requiere una clave válida y no está todavía validada sobre este MVP. No uses documentos sensibles.
+Puedes probar tres documentos ficticios visuales (taller creativo, biblioteca comunitaria y feria barrial) o cargar un PDF, TXT o MD. Cada ejemplo se abre en el visor PDF junto a la consulta y tiene texto seleccionable. Formula preguntas sencillas: «¿Cuándo es?», «¿Cuánto cuesta?» o «¿Qué debo llevar?». El modo sin clave muestra extractos pertinentes con su fuente, **no respuestas generadas por IA**. La redacción con Gemini es opcional, requiere una clave válida y no está todavía validada sobre este MVP. No uses documentos sensibles.
+
+Para verificar que la carga funciona con PDF reales, ejecuta `python verificar_pdf_mvp.py` después de iniciar los dos contenedores; comprobará 12 operaciones reales sobre tres PDF generados a partir del mismo contenido. La interfaz permite limpiar la sesión antes de cargar un documento propio.
 
 Esta pantalla nueva es independiente del laboratorio clásico de abajo. **Guía, endpoints, límites y pruebas:** [MVP_DOCUMENTOS](docs/MVP_DOCUMENTOS.md).
 
