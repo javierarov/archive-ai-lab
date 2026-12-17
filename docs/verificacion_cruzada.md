@@ -1,23 +1,30 @@
-# Verificación cruzada del Bloque 38
+﻿# Verificación cruzada del Bloque 38
 
-> Documento de trabajo. No marcar criterios como aprobados sin haberlos ejecutado.
-
-**Revisor:** PENDIENTE
-**Fecha:** PENDIENTE
+**Revisor:** Autorrevisión técnica de la autora (no revisión independiente)
+**Fecha:** 2026-12-17
 **Repositorio revisado:** https://github.com/javierarov/archive-ai-lab
-**Commit revisado:** PENDIENTE
-**Procedimiento:** seguir exclusivamente README.md desde un clon limpio.
+**Commit revisado:** d763437
+**Procedimiento:** Clon limpio de la rama feature/bloque38-compose, compilación y ejecución con Docker Compose.
 
 | Criterio | Resultado | Evidencia u observación |
 |---|---|---|
-| VC-1: clon limpio y arranque | PENDIENTE | PENDIENTE |
-| VC-2: configuración `.env.example` sin exponer claves | PENDIENTE | PENDIENTE |
-| VC-3: servicios saludables | PENDIENTE | PENDIENTE |
-| VC-4: API e interfaz accesibles | PENDIENTE | PENDIENTE |
-| VC-5: funcionamiento verificable | PENDIENTE | PENDIENTE |
-| VC-6: `docker compose down` detiene los servicios | PENDIENTE | PENDIENTE |
+| VC-1: clon limpio y arranque | PASA | Clon del commit d763437; compilación de ambas imágenes y arranque correctos. |
+| VC-2: configuración sin exponer claves | PASA | buscar_secretos.py: 5 de 5 comprobaciones aprobadas. |
+| VC-3: servicios saludables | PASA | docker compose up -d --wait --wait-timeout 120; API e interfaz healthy. |
+| VC-4: API e interfaz accesibles | PASA | STK-3, STK-4 y STK-5 aprobadas. |
+| VC-5: funcionamiento verificable | PASA | STK-6 y STK-7 aprobadas; consulta con fuentes desde API e interfaz. |
+| VC-6: apagado correcto | PASA | docker compose down eliminó ambos contenedores y la red. |
 
 ## Hallazgos
 
-Registrar aquí los fallos observados y su decisión de corrección o aceptación.
-No inventar hallazgos ni atribuir una prueba a otra persona si no la realizó.
+La primera ejecución obtuvo 6/7 en verificar_stack.py.
+
+STK-4 falló porque la interfaz todavía estaba en estado health: starting.
+
+Se repitió el arranque utilizando --wait --wait-timeout 120. Ambos servicios alcanzaron el estado healthy y las siete pruebas aprobaron.
+
+## Limitaciones
+
+- Revisión realizada por la autora desde un clon limpio, no por un compañero independiente.
+- Pruebas funcionales realizadas en modo demo, sin comprobar el servicio real de Gemini.
+- Los cinco controles de secretos son verificaciones estáticas y no constituyen una auditoría completa de seguridad.
