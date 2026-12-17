@@ -15,7 +15,7 @@ h1{font-size:clamp(29px,4vw,45px);margin:8px 0 12px;letter-spacing:-.035em;line-
 h2{font-size:18px;margin:0 0 12px}p{line-height:1.6}
 .lead{color:#b5c4de;max-width:800px;font-size:16px;margin-bottom:27px}
 .pill{font-size:12px;color:#d8cef8;background:#352957;border:1px solid #61559a;padding:7px 10px;border-radius:24px;display:inline-block}
-.layout{display:grid;grid-template-columns:minmax(260px,370px) 1fr;gap:20px}
+.layout{display:grid;grid-template-columns:minmax(350px,47%) minmax(0,1fr);gap:20px}
 .panel{border:1px solid #33415c;border-radius:20px;background:#172034;padding:24px;box-shadow:0 16px 42px #05091436}
 .sub{color:#a6b5ce;font-size:14px;margin:0 0 14px}
 .cards{display:grid;gap:9px}
@@ -44,6 +44,7 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
 .answer{background:#0d1729;border:1px solid #435474;border-radius:12px;padding:18px;color:#e6ebf7;line-height:1.65;white-space:pre-wrap;font-size:14px}
 .source{margin-top:12px;border:1px solid #465475;border-radius:12px;padding:13px;background:#1b2c45}
 .source strong{font-size:13px;color:#d9cfff}.source p{color:#bccbe4;font-size:12px;margin:8px 0 0}
+.vista{margin:16px 0 4px;border:1px solid #405577;border-radius:14px;overflow:hidden;background:#10182c}.vista-head{padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.vista-head strong{font-size:13px}.vista-head a{font-size:12px;color:#c3b5ff}.vista iframe{width:100%;height:485px;border:0;background:#fff;display:block}.clear{font-size:12px;padding:6px 10px;margin-top:10px}
 .footer{font-size:12px;color:#95a7c5;margin-top:20px;line-height:1.55}
 @media(max-width:780px){.layout{grid-template-columns:1fr}main{margin-top:24px}.panel{padding:18px}}
 </style>
@@ -59,14 +60,18 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
       <h2>1 · Elige un documento</h2>
       <p class="sub">Comienza con un caso cotidiano. Los tres ejemplos son ficticios.</p>
       <div class="cards">
-        <button class="example" data-tipo="taller"><span>🎨</span><span><strong>Bases de un taller creativo</strong><small>Fechas, precios, inscripción y materiales</small></span></button>
-        <button class="example" data-tipo="garantia"><span>☕</span><span><strong>Garantía de una cafetera</strong><small>Cobertura, plazos y requisitos</small></span></button>
-        <button class="example" data-tipo="biblioteca"><span>📚</span><span><strong>Reglas de biblioteca comunitaria</strong><small>Horarios, préstamos y renovaciones</small></span></button>
+        <button class="example" data-tipo="taller_visual"><span>🎨</span><span><strong>Bases de un taller creativo</strong><small>Fechas, precios, inscripción y materiales</small></span></button>
+        <button class="example" data-tipo="feria_visual"><span>☕</span><span><strong>Programa de feria barrial</strong><small>Actividades, fechas y participación</small></span></button>
+        <button class="example" data-tipo="biblioteca_visual"><span>📚</span><span><strong>Reglamento de biblioteca comunitaria</strong><small>Horarios, préstamos y multas</small></span></button>
       </div>
       <label class="upload" for="archivo"><strong>O carga tu propio archivo</strong><small>PDF con texto seleccionable, TXT o MD · máximo 3 MB · PDF hasta 15 páginas</small>
         <input id="archivo" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain"/>
       </label>
-      <div class="loaded"><strong style="font-size:13px">Documentos en esta sesión</strong><div id="lista" class="loaded-item">Ninguno todavía</div></div>
+      <div class="loaded"><strong style="font-size:13px">Documentos en esta sesión</strong><div id="lista" class="loaded-item">Ninguno todavía</div><button type="button" id="limpiar" class="clear">Limpiar sesión y cargar otro PDF</button></div>
+      <section class="vista" aria-label="Vista previa del documento">
+        <div class="vista-head"><strong>Vista del documento</strong><a id="descarga" href="#" target="_blank" rel="noopener">Abrir o descargar PDF</a></div>
+        <iframe id="visor" title="Documento con texto seleccionable"></iframe>
+      </section>
       <p class="footer">Los archivos se almacenan temporalmente en memoria del servidor, no en el repositorio. No cargues documentos personales, privados ni confidenciales. Reiniciar el servicio elimina las sesiones.</p>
     </section>
     <section class="panel">
@@ -76,7 +81,7 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
       <div id="sugerencias" class="suggestions">
         <button class="chip" data-pregunta="¿Cuándo es el taller?">¿Cuándo es el taller?</button>
         <button class="chip" data-pregunta="¿Cuánto cuesta participar?">¿Cuánto cuesta?</button>
-        <button class="chip" data-pregunta="¿Necesito experiencia previa?">¿Necesito experiencia?</button>
+        <button class="chip" data-pregunta="¿Qué debo llevar?">¿Qué debo llevar?</button>
         <button class="chip" data-pregunta="Resume el documento">Resúmelo</button>
       </div>
       <div class="actions">
@@ -99,6 +104,16 @@ const idClave="archive-ai-lab-docs-session";
 let sesion=sessionStorage.getItem(idClave);
 if(!sesion){sesion=crypto.randomUUID();sessionStorage.setItem(idClave,sesion);}
 const $=(id)=>document.getElementById(id);
+let vistaLocal=null;
+function mostrarVista(url,local=false){
+ if(vistaLocal){URL.revokeObjectURL(vistaLocal);vistaLocal=null;}
+ if(local)vistaLocal=url;
+ $("visor").src=url;$("descarga").href=url;
+}
+function borrarVista(){
+ if(vistaLocal){URL.revokeObjectURL(vistaLocal);vistaLocal=null;}
+ $("visor").removeAttribute("src");$("descarga").removeAttribute("href");
+}
 const estado=(mensaje)=>{$("status").textContent=mensaje;};
 async function api(accion,opts={}){
  const respuesta=await fetch("/explorar-api/"+accion,opts);
@@ -122,17 +137,29 @@ async function ejemplo(tipo,silencioso=false){
   const respuesta=await api("ejemplo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sesion,ejemplo:tipo})});
   renderLista(respuesta.documentos);
   const grupos={
+   taller_visual:["¿Cuándo es el taller?","¿Cuánto cuesta participar?","¿Qué debo llevar?","Resume el documento"],
+   feria_visual:["¿Cuándo es la feria?","¿Es gratuita la entrada?","¿A qué hora empiezan las actividades?","Resume el documento"],
+   biblioteca_visual:["¿Cuántos libros puedo pedir?","¿Cuánto dura el préstamo?","¿Hay multas por atraso?","Resume el documento"],
    taller:["¿Cuándo es el taller?","¿Cuánto cuesta participar?","¿Necesito experiencia previa?","Resume el documento"],
    garantia:["¿Cuánto dura la garantía?","¿Qué defectos cubre?","¿Qué debo presentar?","Resume el documento"],
    biblioteca:["¿Cuál es el horario?","¿Cuántos libros puedo llevar?","¿Es gratuita la inscripción?","Resume el documento"]
   };
-  document.querySelectorAll("[data-pregunta]").forEach((b,i)=>{b.dataset.pregunta=grupos[tipo][i];b.textContent=grupos[tipo][i];});
+  if(grupos[tipo]){document.querySelectorAll("[data-pregunta]").forEach((b,i)=>{b.dataset.pregunta=grupos[tipo][i];b.textContent=grupos[tipo][i];});}
+  if(tipo.endsWith("_visual"))mostrarVista("/explorar-documento/"+tipo);
+  $("resultado").style.display="none";
   estado("Documento de ejemplo cargado. ¡Haz una pregunta!");
   if(!silencioso)$("pregunta").focus();
  }catch(e){estado("Error: "+e.message);}
 }
 document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",()=>ejemplo(b.dataset.tipo)));
 document.querySelectorAll("[data-pregunta]").forEach(b=>b.addEventListener("click",()=>{$("pregunta").value=b.dataset.pregunta;$("pregunta").focus();}));
+$("limpiar").addEventListener("click",async()=>{
+ try{
+  const r=await api("limpiar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sesion})});
+  renderLista(r.documentos);borrarVista();$("resultado").style.display="none";
+  estado("Sesión vaciada. Puedes cargar hasta tres documentos nuevos.");
+ }catch(e){estado("Error: "+e.message);}
+});
 $("archivo").addEventListener("change",async(e)=>{
  const archivo=e.target.files[0];if(!archivo)return;
  try{
@@ -140,7 +167,10 @@ $("archivo").addEventListener("change",async(e)=>{
   estado("Leyendo "+archivo.name+"...");
   const ruta="archivo?sesion="+encodeURIComponent(sesion)+"&nombre="+encodeURIComponent(archivo.name);
   const respuesta=await api(ruta,{method:"POST",headers:{"Content-Type":archivo.type||"application/octet-stream"},body:archivo});
-  renderLista(respuesta.documentos);estado("Archivo cargado: "+archivo.name+". Ya puedes preguntar.");
+  renderLista(respuesta.documentos);
+  mostrarVista(URL.createObjectURL(archivo),true);
+  $("resultado").style.display="none";
+  estado("Archivo cargado: "+archivo.name+". Ya puedes preguntar.");
  }catch(e){estado("Error: "+e.message);}
  e.target.value="";
 });
@@ -165,7 +195,16 @@ $("enviar").addEventListener("click",async()=>{
  }catch(e){estado("Error: "+e.message);}
  finally{boton.disabled=false;}
 });
-(async()=>{try{const r=await api("lista?sesion="+encodeURIComponent(sesion));renderLista(r.documentos);if(!r.documentos.length)await ejemplo("taller",true);}catch(e){estado("No se pudo conectar con la API: "+e.message);}})();
+(async()=>{try{const r=await api("lista?sesion="+encodeURIComponent(sesion));renderLista(r.documentos);if(!r.documentos.length)await ejemplo("taller_visual",true);
+else {
+ const conocidos={
+  "Bases de un taller creativo":"taller_visual",
+  "Reglamento de préstamo de biblioteca comunitaria":"biblioteca_visual",
+  "Programa de feria barrial de oficios":"feria_visual"
+ };
+ const primero=r.documentos.find(d=>conocidos[d.nombre]);
+ if(primero)mostrarVista("/explorar-documento/"+conocidos[primero.nombre]);
+}}catch(e){estado("No se pudo conectar con la API: "+e.message);}})();
 </script>
 </body>
 </html>
