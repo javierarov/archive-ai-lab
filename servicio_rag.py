@@ -387,9 +387,14 @@ def recuperar_demo(pregunta, k):
         "archivo",
         "clasific",
         "catalog",
+        "ficha",  # B40-A1: ficha descriptiva en modo demo
     )
 
     pregunta_normalizada = pregunta.casefold()
+
+    # B40-A2: no simular evidencia ante solicitudes de contraseñas.
+    if "contraseña" in pregunta_normalizada:
+        return []
 
     if not any(
         tema in pregunta_normalizada
