@@ -392,3 +392,70 @@ requiere aprobacion humana.
 
 El sistema es un laboratorio educativo,
 no una implementacion de produccion.
+
+
+<!-- BLOQUE38_COMPOSE_INICIO -->
+## Despliegue integrado: Docker Compose (Bloque 38)
+
+### Requisitos
+
+Docker Desktop con motor Linux activo y Docker Compose. Los puertos locales 8765 y 8088 deben estar libres.
+El arranque de demostración no requiere clave Gemini ni llamadas externas al modelo.
+
+### Configuración
+
+Desde la raíz del repositorio, crea el archivo de variables locales:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+En `.env`, establece `ARCHIVE_AI_MODO=demo` (modo simulado). No publiques ese archivo en Git.
+Para el modo real, configura una clave Gemini válida y un índice ChromaDB en `vectorstore/bloque24`;
+el índice se monta desde el equipo local en `/app/vectorstore`. No está incluido en GitHub.
+
+### Cómo arrancar
+
+```powershell
+docker compose up -d --build
+```
+
+### Cómo comprobar el funcionamiento
+
+- API y documentación Swagger: http://127.0.0.1:8765/docs
+- Endpoint de salud: http://127.0.0.1:8765/salud
+- Interfaz documental: http://127.0.0.1:8088/
+- Estado: `docker compose ps` (ambos servicios deberían estar `healthy`).
+
+```powershell
+python verificar_dockerfile.py
+python verificar_dockerfile.py interfaz/Dockerfile
+python buscar_secretos.py
+python verificar_stack.py
+python verificar_entrega.py
+```
+
+`verificar_entrega.py` exige una revisión cruzada real en `docs/verificacion_cruzada.md`;
+no puede aprobarse mientras esa evidencia siga pendiente.
+
+### Cómo detener
+
+```powershell
+docker compose down
+```
+
+No uses `down -v` si deseas conservar los registros de auditoría del volumen Docker.
+
+### Problemas frecuentes
+
+- Si Docker no responde: abre Docker Desktop y confirma que el motor esté activo.
+- Si un puerto está ocupado: detén el proceso que lo utiliza antes de iniciar Compose.
+- Si no funciona el modo real: confirma primero la clave de Gemini y el índice local.
+- Si la interfaz no puede conectarse a la API: revisa `docker compose ps` y `docker compose logs api`.
+
+### Limitaciones
+
+El modo demo utiliza documentos y respuestas simulados. Las pruebas en demo **no acreditan**
+la calidad de recuperación semántica ni la disponibilidad de Gemini en modo real.
+Los secretos se inyectan al ejecutar los contenedores; no van dentro de las imágenes.
+<!-- BLOQUE38_COMPOSE_FIN -->
