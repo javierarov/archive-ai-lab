@@ -5,6 +5,8 @@ solo en memoria, por sesión, y no deben contener información sensible.
 """
 from __future__ import annotations
 
+import os
+
 from urllib.parse import unquote
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
@@ -31,6 +33,15 @@ class Pregunta(BaseModel):
 def error_mvp(exc: Exception):
     codigo = 409 if isinstance(exc, RuntimeError) else 400
     return JSONResponse(status_code=codigo, content={"error": str(exc)})
+
+
+@router.get("/configuracion")
+def configuracion():
+    """Solo comunica disponibilidad; nunca devuelve claves."""
+    clave = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
+    return {"gemini_disponible": bool(clave) and clave.lower() not in {
+        "tu_clave_aqui", "tu_clave_api", "changeme"
+    }, "ocr_local": True}
 
 
 @router.get("/lista")
