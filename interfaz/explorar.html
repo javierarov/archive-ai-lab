@@ -21,9 +21,9 @@ h2{font-size:18px;margin:0 0 12px}p{line-height:1.6}
 .cards{display:grid;gap:9px}
 .panel-selector{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:18px;row-gap:8px}
 .panel-selector h2,.panel-selector .sub,.panel-selector .footer{grid-column:1/-1}
-.panel-selector .cards{grid-column:1;grid-row:3/span 2}
-.panel-selector .upload{grid-column:2;grid-row:3;margin:0}
-.panel-selector .loaded{grid-column:2;grid-row:4;margin:0}
+.panel-selector .cards{grid-column:2;grid-row:3/span 2}
+.panel-selector .upload{grid-column:1;grid-row:3;margin:0}
+.panel-selector .loaded{grid-column:1;grid-row:4;margin:0}
 .panel-viewer{padding:16px;position:sticky;top:12px}
 .panel-viewer .vista{margin:12px 0 0}
 .panel-viewer .vista iframe{height:min(72vh,840px)}
@@ -67,19 +67,20 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
 <body>
 <header><div class="brand">ARCHIVE <span>AI LAB</span></div><nav><a href="/">Volver al laboratorio clásico</a></nav></header>
 <main>
-  <span class="pill">Experimento funcional · documentos de ejemplo ficticios</span>
+  <span class="pill">Lectura documental con PDF real · OCR local · consulta con Gemini</span>
   <h1>Pregúntale a tus documentos</h1>
-  <p class="lead">Carga un PDF o un texto, haz preguntas normales y encuentra los fragmentos que respaldan cada respuesta. Puedes comenzar con uno de los ejemplos, sin instalar nada adicional ni configurar una clave de IA.</p>
+  <p class="lead">Carga tus propios documentos, incluso PDF escaneados. Archive AI Lab extrae el texto (mediante OCR local cuando hace falta) y puede responder con Gemini, citando las páginas consultadas. Los casos ficticios siguen disponibles únicamente como ejemplo.</p>
   <div class="layout">
     <section class="panel panel-selector">
-      <h2>1 · Elige un documento</h2>
-      <p class="sub">Comienza con un caso cotidiano. Los tres ejemplos son ficticios.</p>
+      <h2>1 · Carga un documento real</h2>
+      <p class="sub">Prioriza tus PDF reales: lectura de texto y OCR local automático cuando una página está escaneada. Puedes consultar un documento a la vez.</p>
       <div class="cards">
+        <p class="sub" style="margin:0 0 4px">Ejemplos ficticios (opcionales)</p>
         <button class="example" data-tipo="taller_visual"><span>🎨</span><span><strong>Bases de un taller creativo</strong><small>Fechas, precios, inscripción y materiales</small></span></button>
         <button class="example" data-tipo="feria_visual"><span>☕</span><span><strong>Programa de feria barrial</strong><small>Actividades, fechas y participación</small></span></button>
         <button class="example" data-tipo="biblioteca_visual"><span>📚</span><span><strong>Reglamento de biblioteca comunitaria</strong><small>Horarios, préstamos y multas</small></span></button>
       </div>
-      <label class="upload" for="archivo"><strong>O carga tu propio archivo</strong><small>PDF con texto seleccionable, TXT o MD · máximo 3 MB · PDF hasta 15 páginas</small>
+      <label class="upload" for="archivo"><strong>Seleccionar un PDF real para analizar</strong><small>PDF digital o escaneado con OCR local, TXT o MD · máximo 3 MB · PDF hasta 15 páginas</small>
         <input id="archivo" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain"/>
       </label>
       <div class="loaded"><strong style="font-size:13px">Documentos en esta sesión</strong><div id="lista" class="loaded-item">Ninguno todavía</div><button type="button" id="limpiar" class="clear">Limpiar sesión y cargar otro PDF</button></div>
@@ -93,9 +94,9 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
       </div>
     </section>
     <section class="panel panel-consulta">
-      <h2>2 · Haz tu pregunta</h2>
+      <h2>2 · Consulta el documento con IA</h2>
       <p id="docEnConsulta" class="active-doc">Selecciona un documento para hacer consultas.</p>
-      <p class="sub">No necesitas saber archivística. Prueba «¿Cuánto cuesta?» o «¿Qué necesito llevar?».</p>
+      <p class="sub">Pregunta por la información del PDF activo. Las respuestas se limitarán a sus fragmentos y páginas.</p>
       <textarea id="pregunta" class="question" maxlength="500" placeholder="¿Qué quieres saber sobre el documento?"></textarea>
       <div id="sugerencias" class="suggestions">
         <button class="chip" data-pregunta="¿Cuándo es el taller?">¿Cuándo es el taller?</button>
@@ -105,9 +106,9 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
       </div>
       <div class="actions">
         <button id="enviar" class="primary">Consultar documento</button>
-        <label class="mode"><input type="checkbox" id="gemini"/> Redactar con Gemini (opcional)</label>
+        <label class="mode"><input type="checkbox" id="gemini"/> Responder con Gemini</label>
       </div>
-      <p class="note">Sin Gemini se muestran extractos pertinentes, no una respuesta inventada ni generada por IA. Al activar Gemini, los fragmentos recuperados se envían al proveedor externo; necesitas configurar una clave en tu servidor.</p>
+      <p id="notaModo" class="note">Consultando disponibilidad de Gemini. El OCR se realiza localmente; si activas Gemini, se envían los fragmentos recuperados al proveedor externo. Usa únicamente documentos no sensibles.</p>
       <div id="status" role="status"></div>
       <section id="resultado" class="result" aria-live="polite">
         <h3>Respuesta</h3>
@@ -267,7 +268,8 @@ $("archivo").addEventListener("change",async(e)=>{
   renderLista(respuesta.documentos);
   activarDocumento(nombre);
   if(!/\.pdf$/i.test(nombre))borrarVista("El documento de texto está disponible para preguntas, pero no tiene una vista PDF.");
-  estado("Archivo cargado: "+nombre+". Las preguntas se limitarán a este archivo.");
+  const n=respuesta.documento.paginas_ocr||0;
+  estado("Archivo cargado: "+nombre+". "+(n?"OCR local aplicado en "+n+" página(s). ":"Texto recuperado directamente. ")+"Preguntas limitadas a este documento.");
  }catch(e){estado("Error: "+e.message);}
  e.target.value="";
 });
@@ -306,10 +308,19 @@ $("enviar").addEventListener("click",async()=>{
 });
 (async()=>{
  try{
+  const config=await api("configuracion");
+  $("gemini").disabled=!config.gemini_disponible;
+  $("gemini").checked=Boolean(config.gemini_disponible);
+  $("notaModo").textContent=config.gemini_disponible
+   ? "Gemini disponible y activado. El OCR se realiza localmente; solo al consultar con Gemini se envían los fragmentos recuperados a su proveedor. Usa documentos no sensibles."
+   : "Gemini no está configurado. Agrega GEMINI_API_KEY a .env y reconstruye Docker para habilitar respuestas con IA. Mientras tanto, puedes consultar extractos reales; el OCR local sí está disponible.";
   const r=await api("lista?sesion="+encodeURIComponent(sesion));
   renderLista(r.documentos);
-  if(!r.documentos.length)await ejemplo("taller_visual",true);
-  else activarDocumento(r.documentos[r.documentos.length-1].nombre);
+  if(!r.documentos.length){
+   estado("Carga un PDF real para comenzar; también puedes probar uno de los ejemplos opcionales.");
+  }else{
+   activarDocumento(r.documentos[r.documentos.length-1].nombre);
+  }
  }catch(e){estado("No se pudo conectar con la API: "+e.message);}
 })();
 </script>
