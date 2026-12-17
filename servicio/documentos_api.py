@@ -7,10 +7,11 @@ from __future__ import annotations
 
 from urllib.parse import unquote
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from servicio import documentos_mvp as motor
+from servicio.documentos_visuales import pdf_ejemplo, VISUALES
 
 router = APIRouter(prefix="/documentos", tags=["Pregúntale a tus documentos"])
 
@@ -67,4 +68,29 @@ def preguntar(datos: Pregunta):
     try:
         return motor.preguntar(datos.sesion, datos.pregunta, datos.usar_gemini)
     except (ValueError, RuntimeError) as exc:
+        return error_mvp(exc)
+
+
+@router.get("/ejemplo-pdf/{tipo}")
+def descargar_pdf(tipo: str):
+    """Entrega un PDF con texto seleccionable construido desde el mismo corpus."""
+    if tipo not in VISUALES:
+        return JSONResponse(status_code=404, content={"error": "Documento de ejemplo inexistente."})
+    return Response(
+        content=pdf_ejemplo(tipo),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{tipo}.pdf"', "Cache-Control": "no-store"},
+    )
+
+
+class Limpiar(BaseModel):
+    sesion: str
+
+
+@router.post("/limpiar")
+def limpiar_documentos(datos: Limpiar):
+    try:
+        motor.limpiar(datos.sesion)
+        return {"documentos": []}
+    except ValueError as exc:
         return error_mvp(exc)
