@@ -91,6 +91,7 @@ async def explorar_proxy(accion: str, request: Request):
     """Proxy local hacia la API; evita CORS y no guarda archivos."""
     rutas = {
         "lista": "GET",
+        "configuracion": "GET",
         "ejemplo": "POST",
         "archivo": "POST",
         "preguntar": "POST",
@@ -111,7 +112,7 @@ async def explorar_proxy(accion: str, request: Request):
         headers={"Content-Type": request.headers.get("content-type", "application/json")},
     )
     try:
-        with urlopen(peticion, timeout=45) as resultado:
+        with urlopen(peticion, timeout=210) as resultado:
             return Response(
                 content=resultado.read(),
                 status_code=resultado.status,
