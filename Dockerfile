@@ -6,6 +6,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# OCR sin envío de imágenes a proveedores externos.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/*
+
+
 # Instalar dependencias antes de copiar el código.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
