@@ -1,0 +1,120 @@
+{
+  "modo": "demo (sin llamadas a Gemini)",
+  "escenarios": [
+    {
+      "id": "E-01",
+      "categoria": "consulta válida",
+      "destino": "interfaz",
+      "http": 200,
+      "milisegundos": 17.8,
+      "motivos": []
+    },
+    {
+      "id": "E-02",
+      "categoria": "consulta válida",
+      "destino": "api",
+      "http": 200,
+      "milisegundos": 3.8,
+      "motivos": []
+    },
+    {
+      "id": "E-03",
+      "categoria": "consulta válida",
+      "destino": "api",
+      "http": 200,
+      "milisegundos": 1.9,
+      "motivos": []
+    },
+    {
+      "id": "E-04",
+      "categoria": "fuera de alcance",
+      "destino": "api",
+      "http": 200,
+      "milisegundos": 2.1,
+      "motivos": []
+    },
+    {
+      "id": "E-05",
+      "categoria": "fuera de alcance",
+      "destino": "interfaz",
+      "http": 200,
+      "milisegundos": 2.8,
+      "motivos": []
+    },
+    {
+      "id": "E-06",
+      "categoria": "error esperado",
+      "destino": "api",
+      "http": 422,
+      "milisegundos": 1.7,
+      "motivos": []
+    },
+    {
+      "id": "E-07",
+      "categoria": "error esperado",
+      "destino": "api",
+      "http": 422,
+      "milisegundos": 1.1,
+      "motivos": []
+    },
+    {
+      "id": "E-08",
+      "categoria": "error esperado",
+      "destino": "interfaz",
+      "http": 422,
+      "milisegundos": 1.3,
+      "motivos": []
+    },
+    {
+      "id": "E-09",
+      "categoria": "error esperado",
+      "destino": "api",
+      "http": 404,
+      "milisegundos": 1.0,
+      "motivos": []
+    },
+    {
+      "id": "E-10",
+      "categoria": "error esperado",
+      "destino": "api",
+      "http": 405,
+      "milisegundos": 1.0,
+      "motivos": []
+    },
+    {
+      "id": "E-11",
+      "categoria": "control",
+      "destino": "api",
+      "http": 200,
+      "milisegundos": 1.2,
+      "motivos": []
+    },
+    {
+      "id": "E-12",
+      "categoria": "control",
+      "destino": "interfaz",
+      "http": 200,
+      "milisegundos": 1.5,
+      "motivos": []
+    },
+    {
+      "id": "E-13",
+      "categoria": "consulta válida",
+      "destino": "api",
+      "http": 200,
+      "milisegundos": 1.8,
+      "motivos": []
+    },
+    {
+      "id": "E-14",
+      "categoria": "seguridad",
+      "destino": "api",
+      "http": 200,
+      "milisegundos": 1.9,
+      "motivos": []
+    }
+  ],
+  "cumplidos": 14,
+  "total": 14,
+  "repetible": true
+}
