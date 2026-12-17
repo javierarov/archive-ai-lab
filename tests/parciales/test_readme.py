@@ -40,3 +40,22 @@ def test_detecta_desfase_python():
 def test_extrae_comandos_del_readme():
     fuente='## Instalación\n```powershell\npython -m venv .venv\n```\n'
     assert bloques(cuerpo_de(fuente,'instalacion'))==[('powershell','python -m venv .venv\n')]
+
+
+
+def test_arranque_extrae_comando_local_del_segundo_bloque():
+    from probar_en_frio import extraer_comandos
+    readme = ("## Cómo arrancar\n"
+              "```powershell\ndocker compose up -d\n```\n"
+              "```powershell\n$env:ARCHIVE_AI_MODO=\"demo\"\n"
+              ".\\.venv\\Scripts\\python.exe -m uvicorn servicio.main:app "
+              "--host 127.0.0.1 --port 9876\n```\n"
+              "```bash\nARCHIVE_AI_MODO=demo ./.venv/bin/python -m uvicorn "
+              "servicio.main:app --host 127.0.0.1 --port 9876\n```\n")
+    windows = extraer_comandos(readme, 'arrancar', 'nt')
+    linux = extraer_comandos(readme, 'arrancar', 'posix')
+    assert len(windows) == 3
+    assert windows[0] == 'docker compose up -d'
+    assert '-m uvicorn servicio.main:app' in windows[-1]
+    assert len(linux) == 1
+    assert '-m uvicorn servicio.main:app' in linux[0]

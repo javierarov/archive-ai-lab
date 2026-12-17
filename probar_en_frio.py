@@ -31,12 +31,19 @@ def paso(numero,descripcion,ok,detalle):
 
 
 def extraer_comandos(texto,seccion,sistema):
+    """Recoge TODOS los bloques del sistema dentro de la sección.
+
+    El README tiene primero un bloque Docker Compose y después otro de
+    uvicorn. Detenerse en el primero ocultaba el comando de arranque local.
+    """
     cuerpo=cuerpo_de(texto,seccion)
     lenguaje='powershell' if sistema=='nt' else 'bash'
+    comandos=[]
     for lang,codigo in bloques(cuerpo):
         if lang.strip().lower()==lenguaje:
-            return [x.strip() for x in codigo.splitlines() if x.strip() and not x.lstrip().startswith('#')]
-    return []
+            comandos.extend(x.strip() for x in codigo.splitlines()
+                            if x.strip() and not x.lstrip().startswith('#'))
+    return comandos
 
 
 def interprete(raiz):
