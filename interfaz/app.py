@@ -7,7 +7,8 @@ from urllib.parse import parse_qs
 from urllib.request import Request as URLRequest, urlopen
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response, JSONResponse
+from pathlib import Path
 
 app = FastAPI(title="Archive AI Lab · Interfaz", version="0.1.0")
 API_URL = os.getenv("API_URL", "http://api:8000").rstrip("/")
@@ -75,3 +76,54 @@ async def consultar(request: Request):
         return HTMLResponse(pagina(pregunta, error="El servicio documental no está disponible."), status_code=503)
     except (ValueError, json.JSONDecodeError):
         return HTMLResponse(pagina(pregunta, error="La API devolvió una respuesta no válida."), status_code=502)
+
+
+# Nueva experiencia para usuarios: sin alterar /consultar ni las pruebas previas.
+@app.get("/explorar", response_class=HTMLResponse)
+def explorar():
+    return HTMLResponse(
+        Path(__file__).with_name("explorar.html").read_text(encoding="utf-8")
+    )
+
+
+@app.api_route("/explorar-api/{accion}", methods=["GET", "POST"])
+async def explorar_proxy(accion: str, request: Request):
+    """Proxy local hacia la API; evita CORS y no guarda archivos."""
+    rutas = {
+        "lista": "GET",
+        "ejemplo": "POST",
+        "archivo": "POST",
+        "preguntar": "POST",
+    }
+    if accion not in rutas or rutas[accion] != request.method:
+        return JSONResponse({"error": "Operación no admitida."}, status_code=404)
+    cuerpo = await request.body() if request.method == "POST" else None
+    if cuerpo is not None and len(cuerpo) > 3 * 1024 * 1024:
+        return JSONResponse({"error": "El archivo supera 3 MB."}, status_code=413)
+    destino = API_URL + "/documentos/" + accion
+    if request.url.query:
+        destino += "?" + request.url.query
+    peticion = URLRequest(
+        destino,
+        data=cuerpo,
+        method=request.method,
+        headers={"Content-Type": request.headers.get("content-type", "application/json")},
+    )
+    try:
+        with urlopen(peticion, timeout=45) as resultado:
+            return Response(
+                content=resultado.read(),
+                status_code=resultado.status,
+                media_type="application/json",
+            )
+    except HTTPError as exc:
+        return Response(
+            content=exc.read(),
+            status_code=exc.code,
+            media_type="application/json",
+        )
+    except (URLError, TimeoutError):
+        return JSONResponse(
+            {"error": "La API documental no está disponible."},
+            status_code=503,
+        )
