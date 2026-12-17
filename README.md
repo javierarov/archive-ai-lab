@@ -4,11 +4,11 @@
 
 ## Nueva experiencia: Pregúntale a tus documentos (MVP experimental)
 
-**¿Tienes un PDF o un texto y quieres entenderlo sin leerlo completo?** Abre **http://127.0.0.1:8088/explorar** después de levantar Docker Compose.
+**¿Tienes un PDF, incluso escaneado, y quieres consultarlo con IA?** Abre **http://127.0.0.1:8088/explorar** después de levantar Docker Compose.
 
-Puedes probar tres documentos ficticios visuales (taller creativo, biblioteca comunitaria y feria barrial) o cargar un PDF, TXT o MD. Cada ejemplo se abre en el visor PDF junto a la consulta y tiene texto seleccionable. Formula preguntas sencillas: «¿Cuándo es?», «¿Cuánto cuesta?» o «¿Qué debo llevar?». El modo sin clave muestra extractos pertinentes con su fuente, **no respuestas generadas por IA**. La redacción con Gemini es opcional, requiere una clave válida y no está todavía validada sobre este MVP. No uses documentos sensibles.
+La pantalla prioriza **PDF reales de hasta 10 MB y 15 páginas**, además de TXT/MD. El sistema recupera texto directamente o usa **OCR local Tesseract** en páginas escaneadas, y mantiene el PDF visible junto a las preguntas. Si configuras `GEMINI_API_KEY` en tu `.env` local y reconstruyes Docker, **Gemini queda activado** para responder con citas del documento seleccionado. Sin clave se muestran extractos textuales, no respuestas de IA. Los ejemplos ficticios siguen disponibles, pero no se cargan automáticamente. La calidad real del OCR y de Gemini **requiere comprobación humana**, y los fragmentos usados por Gemini se envían al proveedor. No uses documentos sensibles.
 
-Para verificar que la carga funciona con PDF reales, ejecuta `python verificar_pdf_mvp.py` después de iniciar los dos contenedores; comprobará 12 operaciones reales sobre tres PDF generados a partir del mismo contenido. La interfaz permite limpiar la sesión antes de cargar un documento propio.
+Para verificar que la carga funciona con PDF reales, ejecuta `python verificar_pdf_mvp.py` después de iniciar los dos contenedores; comprobará 12 operaciones reales sobre tres PDF generados a partir del mismo contenido. La interfaz permite limpiar la sesión antes de cargar un documento propio. Para OCR, usa la ruta de prueba manual con un escaneo sin información personal.
 
 Esta pantalla nueva es independiente del laboratorio clásico de abajo. **Guía, endpoints, límites y pruebas:** [MVP_DOCUMENTOS](docs/MVP_DOCUMENTOS.md).
 
@@ -61,7 +61,7 @@ Copia `.env.example` a `.env` únicamente si necesitas cambiar valores predeterm
 | `GEMINI_MODEL` | (configuracion) | Identificador del modelo real; la demostración no lo consulta. |
 | `GEMINI_API_KEY` | (secreto) | Clave necesaria para invocar Gemini en modo real; déjala sin configurar en la demostración. |
 
-**Modo real, optativo**: además de credenciales, requiere un índice ChromaDB compatible en `vectorstore/bloque24`, que no se incluye en Git. La creación o reconstrucción de embeddings puede consumir cuota; no la ejecutes salvo que sea necesario. El modo demo **no necesita clave ni índice**. El directorio `vectorstore/` se monta en lectura en el contenedor.
+**Modo real del endpoint histórico `/consultar`, optativo**: además de credenciales, requiere un índice ChromaDB compatible en `vectorstore/bloque24`, que no se incluye en Git. La creación o reconstrucción de embeddings puede consumir cuota; no la ejecutes salvo que sea necesario. El modo demo **no necesita clave ni índice**. El directorio `vectorstore/` se monta en lectura en el contenedor. **Para `/explorar` no hace falta crear ningún índice ChromaDB**: basta con una clave Gemini válida para habilitar respuestas con IA; el OCR funciona sin ella.
 
 ## Cómo arrancar
 
