@@ -1,0 +1,44 @@
+name: archive-ai-lab
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: archive-ai-lab/api:b38
+    environment:
+      ARCHIVE_AI_MODO: ${ARCHIVE_AI_MODO:-demo}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    ports:
+      - "127.0.0.1:${API_PORT:-8765}:8000"
+    volumes:
+      - auditoria:/app/resultados
+      - ./vectorstore:/app/vectorstore:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/salud', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  interfaz:
+    build:
+      context: ./interfaz
+      dockerfile: Dockerfile
+    image: archive-ai-lab/interfaz:b38
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:${INTERFAZ_PORT:-8088}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/salud', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  auditoria:
