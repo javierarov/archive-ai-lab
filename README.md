@@ -1,461 +1,150 @@
 # Archive AI Lab
 
-**Miniaplicación Python de extracción de metadatos documentales mediante inteligencia artificial generativa.**
+**Laboratorio educativo de consulta documental asistida por IA**, con FastAPI, recuperación RAG, referencias verificables, filtros de contexto y una interfaz web. Desarrollado para la Especialización en IA Avanzada para Roles Emergentes de Skillnest y Accenture.
 
-Proyecto desarrollado durante la Especialización en IA Avanzada para Roles Emergentes de Skillnest y Accenture.
+## Descripción
 
-## 1. Descripción
+El servicio permite formular preguntas sobre un conjunto documental y recibir una respuesta con fuentes, o una abstención cuando el contexto no es suficiente. Ofrece:
 
-Archive AI Lab es una miniaplicación desarrollada en Python que utiliza la API de Google Gemini para analizar textos y extraer información documental estructurada.
+- `GET /salud`: comprueba que la API está disponible; devuelve `{"estado":"ok"}`.
+- `POST /consultar`: recibe una pregunta documental JSON y devuelve `estado`, `respuesta` y `fuentes`.
+- Interfaz web: formulario para consultas, que reenvía la solicitud a la API.
 
-Actualmente identifica dos campos:
+Ejemplo de petición: `{"pregunta":"¿Qué metadatos identifican un documento?"}`. El campo `pregunta` es obligatorio, de tipo texto y de **3 a 500 caracteres**. La API distingue respuestas documentadas (`completado`), abstenciones (`sin_contexto_seguro`, `sin_citas_verificables`) y errores HTTP. El modo demo usa documentos y respuestas simulados.
 
-- `institucion`: nombre de la institución mencionada explícitamente.
-- `ciudad`: ciudad mencionada explícitamente.
+## Requisitos
 
-Cuando alguno de estos datos no aparece en el texto, la aplicación solicita que se represente mediante `null`.
+- Git y Docker Desktop con Docker Compose para la ejecución integrada.
+- Puertos locales **8765** (API) y **8088** (interfaz) disponibles. Ambos se exponen únicamente en `127.0.0.1`.
+- **Python 3.11 o superior** para desarrollo y pruebas. La imagen de la API utiliza **Python 3.11**.
+- Archivo `requirements-dev.txt` para las dependencias de pruebas. No hace falta una clave Gemini para el modo demo.
 
-El objetivo es explorar la aplicación de modelos generativos a procesos de descripción documental, manteniendo validaciones y controles básicos.
+## Instalación
 
-## 2. Funcionalidades
+Desde una terminal, clona el repositorio con `git clone https://github.com/javierarov/archive-ai-lab.git` y entra a su raíz con `cd archive-ai-lab`. Los comandos siguientes se ejecutan desde la raíz donde están `compose.yaml` y `requirements-dev.txt`.
 
-- Consumo de la API de Gemini mediante solicitudes HTTP.
-- Uso de instrucciones de sistema.
-- Generación de respuestas JSON estructuradas.
-- Validación de entradas y respuestas.
-- Manejo de errores HTTP, conexión y tiempo de espera.
-- Medición de latencia.
-- Registro de tokens utilizados.
-- Consulta de tokens de razonamiento.
-- Estimación de costos mediante tarifas configurables.
-- Protección de credenciales mediante variables de entorno.
-
-## 3. Tecnologías utilizadas
-
-- Python 3.
-- Google Gemini API.
-- Biblioteca `requests`.
-- Biblioteca `python-dotenv`.
-- Git y GitHub.
-- Visual Studio Code.
-
-## 4. Instalación
-
-### 4.1. Clonar el repositorio
-
-Abrir una terminal y ejecutar:
-
-```bash
-git clone https://github.com/javierarov/archive-ai-lab.git
-cd archive-ai-lab
-```
-
-### 4.2. Crear un entorno virtual
-
-En Windows:
+En **Windows PowerShell**:
 
 ```powershell
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-Activar el entorno:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-### 4.3. Instalar las dependencias
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-## 5. Configuración de credenciales
-
-La aplicación requiere una clave de API válida de Google Gemini.
-
-Crear un archivo `.env` en la raíz del proyecto utilizando `.env.example` como referencia.
-
-En Windows:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Editar el archivo `.env` y configurar:
-
-```env
-GEMINI_API_KEY=TU_CLAVE_API
-```
-
-**Importante:** nunca publicar credenciales reales en GitHub.
-
-El archivo `.env` está excluido del control de versiones mediante `.gitignore`.
-
-## 6. Ejecución
-
-Con el entorno virtual activado, ejecutar desde la carpeta principal:
-
-```powershell
-python src/consumir_gemini.py
-```
-
-La aplicación enviará un texto de ejemplo a Gemini y mostrará el resultado del análisis junto con métricas de ejecución.
-
-## 7. Ejemplo de funcionamiento
-
-Texto de entrada:
-
-> El Museo de Historia Natural inauguró una exposición en Santiago de Chile.
-
-Respuesta esperada:
-
-```json
-{
-    "institucion": "Museo de Historia Natural",
-    "ciudad": "Santiago de Chile"
-}
-```
-
-Si el texto no menciona una ciudad:
-
-```json
-{
-    "institucion": "Museo de Historia Natural",
-    "ciudad": null
-}
-```
-
-La respuesta es generada por el modelo y debe revisarse antes de utilizarse como metadato definitivo.
-
-## 8. Validaciones y manejo de errores
-
-La aplicación contempla:
-
-- Validación de textos vacíos o inválidos.
-- Comprobación de existencia de la clave de API.
-- Control de errores HTTP.
-- Control de errores de conexión.
-- Control de tiempos de espera.
-- Validación del formato JSON.
-- Comprobación de campos y tipos de datos.
-
-Estas medidas permiten controlar errores frecuentes sin exponer credenciales.
-
-## 9. Métricas y costos
-
-La aplicación registra:
-
-- Tokens de entrada.
-- Tokens de salida.
-- Tokens de razonamiento, cuando están disponibles.
-- Tokens totales.
-- Latencia de la solicitud.
-
-También dispone de una función para estimar costos mediante tarifas configurables.
-
-Las estimaciones no necesariamente representan el importe efectivamente facturado por el proveedor.
-
-## 10. Documentación técnica
-
-La carpeta `docs/` contiene las evidencias del desarrollo.
-
-**Arquitectura:**
-- `docs/arquitectura/diagrama_archive_ai_lab.png`
-- `docs/arquitectura/diagrama_archive_ai_lab.drawio`
-
-**Decisión técnica:**
-- `docs/arquitectura/decision_modelo.md`
-
-**Validación de prompts:**
-- `docs/banco_pruebas_prompts.md`
-
-## 11. Limitaciones
-
-La versión actual utiliza textos de ejemplo definidos en el código y requiere conexión a Internet y una clave válida para la API.
-
-La identificación de entidades se limita a instituciones y ciudades.
-
-Aunque se utilizan instrucciones para evitar inferencias, las respuestas generadas por IA pueden contener errores y deben someterse a revisión humana.
-
-Las pruebas iniciales incluyeron cinco casos breves, por lo que sus resultados no representan una evaluación exhaustiva de precisión.
-
-## 12. Estado del proyecto
-
-Versión funcional desarrollada como parte de la preparación para el Gate 1: Habilitación técnica.
-
-Se prevé continuar incorporando pruebas automatizadas, mejoras de configuración y ampliaciones de las funcionalidades documentales.
-
-## 13. Autora
-
-**Javiera Rojas**
-
-Licenciada en Gestión de Información, Bibliotecología y Archivística.
-
-Proyecto de aprendizaje orientado a la integración de inteligencia artificial generativa en procesos de gestión documental.
-
-## Cliente modular de consumo de APIs
-
-Archive AI Lab incorpora un cliente modular para consumir
-la API de Gemini, con mecanismos de recuperación ante
-errores temporales.
-
-El módulo se encuentra en `src/cliente.py`.
-
-### Funcionalidades
-
-- Clasificación de errores HTTP.
-- Gestión de errores de autenticación.
-- Reintentos automáticos ante errores temporales.
-- Backoff exponencial.
-- Límite máximo de espera entre reintentos.
-- Registro de tokens consumidos.
-- Cálculo de costos estimados por operación.
-- Extracción de metadatos documentales en JSON.
-
-### Funciones principales
-
-| Función | Descripción |
-|---|---|
-| `enviar_peticion()` | Realiza solicitudes HTTP a Gemini. |
-| `con_reintento()` | Gestiona reintentos y backoff exponencial. |
-| `registrar_costo()` | Registra tokens y costos estimados. |
-| `consultar_modelo()` | Coordina el procesamiento completo. |
-
-### Ejemplo de uso
-
-Desde la raíz del proyecto, con el entorno virtual
-activado y GEMINI_API_KEY configurada:
-
-```python
-# Ejecutar desde la raíz con PYTHONPATH=src
-from cliente import consultar_modelo
-
-resultado = consultar_modelo(
-    "El Museo de Historia Natural se encuentra en Santiago de Chile."
-)
-
-print(resultado)
-```
-
-La función devuelve los metadatos extraídos cuando la
-solicitud y la validación se completan correctamente.
-
-### Pruebas automatizadas
-
-Las pruebas se encuentran en:
-
-`tests/test_cliente.py`
-
-Para instalar las dependencias:
+En **Linux/macOS**:
 
 ```bash
-python -m pip install -r requirements.txt
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements-dev.txt
 ```
 
-Para ejecutar todas las pruebas:
+Si Windows no reconoce `python`, comprueba los intérpretes con `py -0p`. No es necesario activar el entorno si usas la ruta explícita a su Python.
 
-```bash
-python -m pytest -v
-```
+## Configuración
 
-La batería inicial contiene 30 casos que comprueban:
+Copia `.env.example` a `.env` únicamente si necesitas cambiar valores predeterminados. En PowerShell: `Copy-Item .env.example .env`. No publiques `.env` ni claves.
 
-- Respuestas HTTP exitosas.
-- Errores de autenticación.
-- Errores temporales y permanentes.
-- Reintentos y agotamiento de intentos.
-- Backoff exponencial y límites de espera.
-- Registro de tokens y costos.
-- Integración de consultas mediante mocks.
+| Variable | Naturaleza | Uso |
+|---|---|---|
+| `ARCHIVE_AI_MODO` | (configuracion) | `demo` usa recuperación y generación simuladas; `real` usa ChromaDB y Gemini. Compose inicia en demo por defecto. |
+| `API_PORT` | (configuracion) | Puerto local de la API, por defecto 8765. |
+| `INTERFAZ_PORT` | (configuracion) | Puerto local de la interfaz, por defecto 8088. |
+| `GEMINI_MODEL` | (configuracion) | Identificador del modelo real; la demostración no lo consulta. |
+| `GEMINI_API_KEY` | (secreto) | Clave necesaria para invocar Gemini en modo real; déjala sin configurar en la demostración. |
 
-Las pruebas utilizan respuestas simuladas y no requieren
-realizar solicitudes reales a Gemini.
+**Modo real, optativo**: además de credenciales, requiere un índice ChromaDB compatible en `vectorstore/bloque24`, que no se incluye en Git. La creación o reconstrucción de embeddings puede consumir cuota; no la ejecutes salvo que sea necesario. El modo demo **no necesita clave ni índice**. El directorio `vectorstore/` se monta en lectura en el contenedor.
 
-### Consideraciones
+## Cómo arrancar
 
-Los costos calculados utilizan tarifas de ejemplo y no
-representan necesariamente la facturación del proveedor.
-
-El historial de consumo se conserva en memoria durante
-la ejecución del programa.
-
-Los resultados de las pruebas automatizadas no garantizan
-la disponibilidad del servicio externo.
-## Gate 2 - Integracion y orquestacion RAG
-
-El Gate 2 integra recuperacion documental,
-generacion de respuestas con citas, observabilidad,
-filtrado de contexto y supervision humana.
-
-### Requisitos
-
-- Python 3.10 o superior.
-- Entorno virtual.
-- Dependencias de requirements.txt.
-- Clave Gemini para consultas reales.
-- Indice ChromaDB persistente.
-
-### Instalacion
-
-Desde la raiz del repositorio:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-Copiar .env.example a .env y configurar
-GEMINI_API_KEY.
-
-Nunca publicar la clave API.
-
-### Indice persistente
-
-El directorio vectorstore/ no se incluye
-en GitHub.
-
-Si se instala el proyecto desde cero,
-se puede construir el indice con:
-
-```powershell
-python -m src.indexar_corpus_bloque24
-```
-
-Esta operacion requiere una clave API valida
-y puede consumir cuota de embeddings.
-
-Antes de indexar, comprobar si el indice existe.
-No reconstruirlo si ya contiene documentos.
-
-### Verificar el indice
-
-```powershell
-python -c "from src.recuperacion_bloque26 import verificar_indice; print(verificar_indice())"
-```
-
-### Ejecutar el servicio RAG
-
-Modo de demostracion, sin llamadas externas:
-
-```powershell
-python servicio_rag.py --modo demo
-```
-
-Modo real, con Gemini:
-
-```powershell
-python servicio_rag.py --modo real
-```
-
-### Ejecutar supervision humana
-
-Modo de demostracion:
-
-```powershell
-python gate2_supervision_servicio.py --modo demo
-```
-
-Modo real:
-
-```powershell
-python gate2_supervision_servicio.py --modo real
-```
-
-El flujo se detiene y solicita una decision.
-La respuesta s autoriza la consulta.
-La respuesta n impide su ejecucion.
-
-### Pruebas
-
-```powershell
-python -m pytest tests/test_gate2.py -v
-python -m pytest tests/test_gate2_supervision_servicio.py -v
-python -m pytest -q
-```
-
-### Documentacion
-
-- docs/gate2_ensayo_real.md
-- docs/gate2_checklist.md
-- docs/gobernanza_prompts_bloque32.md
-- docs/observabilidad_seguridad_bloque31.md
-
-### Limitaciones
-
-La supervision del Gate 2 se aplica al
-punto de entrada gate2_supervision_servicio.py.
-
-El acceso directo a servicio_rag.py no
-requiere aprobacion humana.
-
-El sistema es un laboratorio educativo,
-no una implementacion de produccion.
-
-
-<!-- BLOQUE38_COMPOSE_INICIO -->
-## Despliegue integrado: Docker Compose (Bloque 38)
-
-### Requisitos
-
-Docker Desktop con motor Linux activo y Docker Compose. Los puertos locales 8765 y 8088 deben estar libres.
-El arranque de demostración no requiere clave Gemini ni llamadas externas al modelo.
-
-### Configuración
-
-Desde la raíz del repositorio, crea el archivo de variables locales:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-En `.env`, establece `ARCHIVE_AI_MODO=demo` (modo simulado). No publiques ese archivo en Git.
-Para el modo real, configura una clave Gemini válida y un índice ChromaDB en `vectorstore/bloque24`;
-el índice se monta desde el equipo local en `/app/vectorstore`. No está incluido en GitHub.
-
-### Cómo arrancar
+**Opción recomendada: integración con Docker Compose.** En la raíz del repositorio:
 
 ```powershell
 docker compose up -d --build --wait --wait-timeout 120
 ```
 
-### Cómo comprobar el funcionamiento
+El arranque pone en marcha la API y la interfaz. Para detenerlos, utiliza `docker compose down`. Evita `down -v` si quieres conservar el volumen de auditoría.
 
-- API y documentación Swagger: http://127.0.0.1:8765/docs
-- Endpoint de salud: http://127.0.0.1:8765/salud
-- Interfaz documental: http://127.0.0.1:8088/
-- Estado: `docker compose ps` (ambos servicios deberían estar `healthy`).
+**Opción local sin Docker, solo API en modo demo**, para comprobar un clon limpio. En **Windows PowerShell**:
 
 ```powershell
-python verificar_dockerfile.py
-python verificar_dockerfile.py interfaz/Dockerfile
-python buscar_secretos.py
+$env:ARCHIVE_AI_MODO="demo"
+.\.venv\Scripts\python.exe -m uvicorn servicio.main:app --host 127.0.0.1 --port 9876
+```
+
+En **Linux/macOS**:
+
+```bash
+ARCHIVE_AI_MODO=demo ./.venv/bin/python -m uvicorn servicio.main:app --host 127.0.0.1 --port 9876
+```
+
+La API local se expone en `http://127.0.0.1:9876`; este puerto es **solo para desarrollo**, no pertenece a Compose.
+
+## Cómo comprobar
+
+Con Compose activo, abre la interfaz en http://127.0.0.1:8088/ y la documentación de la API en http://127.0.0.1:8765/docs. La salud de la API está en http://127.0.0.1:8765/salud.
+
+```powershell
+docker compose ps
+```
+
+Ambos contenedores deben aparecer como `healthy`. Realiza una consulta desde el formulario web con «¿Qué metadatos identifican un documento?». En modo demo deberías recibir el estado `completado` con una referencia documental `RAG-001` y cita `[1]`. Una consulta fuera de alcance debe abstenerse.
+
+También puedes validar toda la composición con el script incluido:
+
+```powershell
 python verificar_stack.py
-python verificar_entrega.py
 ```
 
-`verificar_entrega.py` exige una revisión cruzada real en `docs/verificacion_cruzada.md`;
-no puede aprobarse mientras esa evidencia siga pendiente.
+Ese script comprueba la pila en los puertos configurados. Para comprobar la API local sin Docker, utiliza http://127.0.0.1:9876/salud y http://127.0.0.1:9876/docs.
 
-### Cómo detener
+## Pruebas
+
+Las pruebas automatizadas usan simulaciones y dobles; **no garantizan la calidad real de Gemini**. Desde un entorno con `requirements-dev.txt` instalado:
 
 ```powershell
-docker compose down
+python -m pytest -q
+python verificar_ejecucion.py
+python verificar_matriz.py
+python verificar_mitigaciones_b43.py
+python verificar_riesgos.py
 ```
 
-No uses `down -v` si deseas conservar los registros de auditoría del volumen Docker.
+`verificar_ejecucion.py` requiere **ambos contenedores activos**; los otros verificadores citados pueden ejecutarse con servicios simulados. Se han incluido pruebas de integración, límites de entrada, ataques documentales, fundamentación y riesgos residuales. Los resultados históricos se guardan en `docs/registro_ejecucion.md`, `docs/matriz_pruebas.md`, `docs/registro_alucinaciones.md` y `docs/matriz_riesgos.md`.
 
-### Problemas frecuentes
+## Decisiones
 
-- Si Docker no responde: abre Docker Desktop y confirma que el motor esté activo.
-- Si un puerto está ocupado: detén el proceso que lo utiliza antes de iniciar Compose.
-- Si no funciona el modo real: confirma primero la clave de Gemini y el índice local.
-- Si la interfaz no puede conectarse a la API: revisa `docker compose ps` y `docker compose logs api`.
+1. **Demo explícita por defecto en Compose.** Garantiza una demostración sin costos de API ni credenciales. Costo: no representa recuperación semántica ni comportamiento generativo real.
+2. **API y formulario separados.** La interfaz no conoce la clave ni el motor de búsqueda; permite probar flujos HTTP reales. Costo: dos contenedores y diagnóstico de comunicación entre ellos.
+3. **Respuestas vinculadas a fuentes y abstención.** Se rechazan citas inexistentes, documentos sospechosos y algunos años o porcentajes no respaldados. Costo: falsos positivos y limitaciones para detectar afirmaciones cualitativas o cifras en palabras.
+4. **Auditoría minimizada.** Se registran eventos, longitudes, conteos y huellas, en vez de copiar preguntas y documentos. Costo: depuración menos detallada; los registros antiguos requieren una evaluación de retención propia.
 
-### Limitaciones
+## Estructura
 
-El modo demo utiliza documentos y respuestas simulados. Las pruebas en demo **no acreditan**
-la calidad de recuperación semántica ni la disponibilidad de Gemini en modo real.
-Los secretos se inyectan al ejecutar los contenedores; no van dentro de las imágenes.
-<!-- BLOQUE38_COMPOSE_FIN -->
+- `servicio/`: API FastAPI, contrato de entrada/salida y enrutamiento.
+- `interfaz/`: interfaz web independiente y su contenedor.
+- `src/`: procesamiento documental, integración, observabilidad y controles.
+- `servicio_rag.py`: flujo RAG compartido entre demo y modo real.
+- `tests/`: pruebas de componentes, HTTP y regresión.
+- `docs/`: ficha funcional, arquitectura, registros, matrices de pruebas y riesgos.
+- `compose.yaml` y `Dockerfile`: orquestación y construcción de contenedores.
+- `escenarios.py` y `matriz_pruebas.py`: casos reproducibles.
+- `verificar_readme.py` y `probar_en_frio.py`: comprobación de documentación y clonación limpia del Bloque 44.
+
+## Limitaciones
+
+El modo demo devuelve textos y fuentes predefinidos, y sus tokens son sintéticos. **No se validaron** calidad de embeddings, recuperación ChromaDB, precisión factual de Gemini ni seguridad de un servicio productivo. Los controles por patrones pueden descartar documentos legítimos o no detectar una inyección reformulada. La comprobación de cifras solo cubre patrones limitados; una cita existente no garantiza que una afirmación sea verdadera.
+
+La supervisión humana de Gate 2 está disponible en su entrada específica, pero **no es obligatoria al llamar directamente a la API**. No hay autenticación institucional ni integración con repositorios institucionales externos. El uso con documentos personales o sensibles requiere controles adicionales, revisión humana y definición de retención. Estas limitaciones se documentan en `docs/matriz_riesgos.md`.
+
+## Problemas frecuentes
+
+- **No arranca Docker**: confirma que Docker Desktop esté abierto y revisa `docker compose ps`.
+- **Puerto ocupado**: libera 8765 o 8088, o configura `API_PORT` y `INTERFAZ_PORT` en el entorno local.
+- **La interfaz no responde**: consulta `docker compose logs api` y `docker compose logs interfaz`.
+- **Error de paquete Python**: instala `requirements-dev.txt` con el Python del mismo entorno virtual utilizado para las pruebas.
+- **No hay contexto o aparece abstención**: en demo, una pregunta fuera del pequeño vocabulario es normal; no implica que ChromaDB haya fallado.
+- **El modo real falla**: verifica credenciales e índice local; no cambies a modo real para superar una prueba del demo.
+- **Aparecen advertencias de LangChain o ChromaDB**: son deprecaciones observadas en las pruebas, no errores por sí solas.
+
+## Trazabilidad y autoría
+
+Archive AI Lab es un proyecto educativo de aprendizaje progresivo. Para resultados medidos, consulta los registros enlazados en «Pruebas», en vez de asumir que las cifras permanecen constantes después de cada cambio de código. Los datos sintéticos y el modo demo no autorizan catalogación automática sin revisión humana.
