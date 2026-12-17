@@ -13,6 +13,8 @@ import unicodedata
 from uuid import UUID
 from typing import Any
 
+from servicio.documentos_visuales import VISUALES, texto_ejemplo
+
 MAX_ARCHIVO = 3 * 1024 * 1024
 MAX_DOCUMENTOS = 3
 MAX_PAGINAS = 15
@@ -56,6 +58,9 @@ En caso de retraso se suspende temporalmente la posibilidad de pedir nuevos pré
 La sala de lectura puede utilizarse sin inscripción. El préstamo de materiales patrimoniales está restringido a la consulta en sala. Esta información es ficticia y no describe una biblioteca real."""
     ),
 }
+
+# Nuevos ejemplos visuales; se conservan los anteriores para compatibilidad.
+EJEMPLOS.update({tipo: texto_ejemplo(tipo) for tipo in VISUALES})
 
 STOP = set("""a al algo como con cual cuales cuando cuanto de del desde donde el ella en entre
 es esta estas este estos fue ha hay la las le les lo los me mi mis no o para por
