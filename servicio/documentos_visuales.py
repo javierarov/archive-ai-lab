@@ -100,7 +100,7 @@ def texto_ejemplo(tipo: str) -> tuple[str, str]:
         raise ValueError("No existe el documento de ejemplo.")
     partes = [doc["titulo"], doc["etiqueta"]]
     for titulo, filas in doc["secciones"]:
-        partes.extend([titulo, *filas])
+        partes.append("\n".join([titulo, *filas]))
     return doc["titulo"], "\n\n".join(partes)
 
 
