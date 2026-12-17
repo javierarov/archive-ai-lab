@@ -117,6 +117,8 @@ python verificar_riesgos.py
 3. **Respuestas vinculadas a fuentes y abstención.** Se rechazan citas inexistentes, documentos sospechosos y algunos años o porcentajes no respaldados. Costo: falsos positivos y limitaciones para detectar afirmaciones cualitativas o cifras en palabras.
 4. **Auditoría minimizada.** Se registran eventos, longitudes, conteos y huellas, en vez de copiar preguntas y documentos. Costo: depuración menos detallada; los registros antiguos requieren una evaluación de retención propia.
 
+Las decisiones vigentes **D-01, D-02, D-03, D-04, D-05 y D-06**, con su contexto, alternativas y costo, se desarrollan en `docs/decisiones.md`. La referencia de endpoints generada desde OpenAPI y peticiones ejecutadas está en `docs/api.md`. Para regenerarla: `python generar_api_md.py`; para comprobar vigencia: `python generar_api_md.py --comprobar`.
+
 ## Estructura
 
 - `servicio/`: API FastAPI, contrato de entrada/salida y enrutamiento.
@@ -134,6 +136,8 @@ python verificar_riesgos.py
 El modo demo devuelve textos y fuentes predefinidos, y sus tokens son sintéticos. **No se validaron** calidad de embeddings, recuperación ChromaDB, precisión factual de Gemini ni seguridad de un servicio productivo. Los controles por patrones pueden descartar documentos legítimos o no detectar una inyección reformulada. La comprobación de cifras solo cubre patrones limitados; una cita existente no garantiza que una afirmación sea verdadera.
 
 La supervisión humana de Gate 2 está disponible en su entrada específica, pero **no es obligatoria al llamar directamente a la API**. No hay autenticación institucional ni integración con repositorios institucionales externos. El uso con documentos personales o sensibles requiere controles adicionales, revisión humana y definición de retención. Estas limitaciones se documentan en `docs/matriz_riesgos.md`.
+
+Los límites **LIM-01, LIM-02, LIM-03, LIM-04, LIM-05, LIM-06, LIM-07 y LIM-08**, con su origen, riesgo, efecto y decisión de seguimiento, figuran en `docs/limitaciones.md`. Esta documentación no sustituye la prueba de transferencia de otra persona; su registro se genera al realizar el ejercicio.
 
 ## Problemas frecuentes
 
