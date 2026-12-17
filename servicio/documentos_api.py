@@ -1,0 +1,70 @@
+"""Endpoints aislados del MVP Preguntale a tus documentos.
+
+La API histórica /consultar no se modifica. Los documentos se mantienen
+solo en memoria, por sesión, y no deben contener información sensible.
+"""
+from __future__ import annotations
+
+from urllib.parse import unquote
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+from servicio import documentos_mvp as motor
+
+router = APIRouter(prefix="/documentos", tags=["Pregúntale a tus documentos"])
+
+
+class Ejemplo(BaseModel):
+    sesion: str
+    ejemplo: str
+
+
+class Pregunta(BaseModel):
+    sesion: str
+    pregunta: str
+    usar_gemini: bool = False
+
+
+def error_mvp(exc: Exception):
+    codigo = 409 if isinstance(exc, RuntimeError) else 400
+    return JSONResponse(status_code=codigo, content={"error": str(exc)})
+
+
+@router.get("/lista")
+def lista(sesion: str):
+    try:
+        return {"documentos": motor.listar(sesion)}
+    except ValueError as exc:
+        return error_mvp(exc)
+
+
+@router.post("/ejemplo")
+def ejemplo(datos: Ejemplo):
+    try:
+        resultado = motor.cargar_ejemplo(datos.sesion, datos.ejemplo)
+        return {"documento": resultado, "documentos": motor.listar(datos.sesion)}
+    except ValueError as exc:
+        return error_mvp(exc)
+
+
+@router.post("/archivo")
+async def archivo(request: Request):
+    try:
+        sesion = request.query_params.get("sesion", "")
+        nombre = unquote(request.query_params.get("nombre", ""))
+        if request.headers.get("content-length") and int(request.headers["content-length"]) > motor.MAX_ARCHIVO:
+            raise ValueError("El archivo excede el límite de 3 MB.")
+        datos = await request.body()
+        resultado = motor.cargar_archivo(sesion, nombre, datos)
+        return {"documento": resultado, "documentos": motor.listar(sesion)}
+    except (ValueError, RuntimeError) as exc:
+        return error_mvp(exc)
+
+
+@router.post("/preguntar")
+def preguntar(datos: Pregunta):
+    try:
+        return motor.preguntar(datos.sesion, datos.pregunta, datos.usar_gemini)
+    except (ValueError, RuntimeError) as exc:
+        return error_mvp(exc)
