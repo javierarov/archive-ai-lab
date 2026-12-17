@@ -2,6 +2,14 @@
 
 **Laboratorio educativo de consulta documental asistida por IA**, con FastAPI, recuperación RAG, referencias verificables, filtros de contexto y una interfaz web. Desarrollado para la Especialización en IA Avanzada para Roles Emergentes de Skillnest y Accenture.
 
+## Nueva experiencia: Pregúntale a tus documentos (MVP experimental)
+
+**¿Tienes un PDF o un texto y quieres entenderlo sin leerlo completo?** Abre **http://127.0.0.1:8088/explorar** después de levantar Docker Compose.
+
+Puedes probar tres documentos ficticios (taller creativo, garantía y biblioteca) o cargar un PDF, TXT o MD. Formula preguntas sencillas: «¿Cuándo es?», «¿Cuánto cuesta?» o «¿Qué debo llevar?». El modo sin clave muestra extractos pertinentes con su fuente, **no respuestas generadas por IA**. La redacción con Gemini es opcional, requiere una clave válida y no está todavía validada sobre este MVP. No uses documentos sensibles.
+
+Esta pantalla nueva es independiente del laboratorio clásico de abajo. **Guía, endpoints, límites y pruebas:** [MVP_DOCUMENTOS](docs/MVP_DOCUMENTOS.md).
+
 ## Descripción
 
 El servicio permite formular preguntas sobre un conjunto documental y recibir una respuesta con fuentes, o una abstención cuando el contexto no es suficiente. Ofrece:
