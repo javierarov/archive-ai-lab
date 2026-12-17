@@ -18,6 +18,7 @@ from servicio.documentos_visuales import VISUALES, texto_ejemplo
 MAX_ARCHIVO = 3 * 1024 * 1024
 MAX_DOCUMENTOS = 3
 MAX_PAGINAS = 15
+MIN_TEXTO_PAGINA = 25
 SESIONES: dict[str, list[dict[str, Any]]] = {}
 
 EJEMPLOS = {
@@ -159,9 +160,26 @@ def cargar_archivo(sesion: str, nombre: str, datos: bytes) -> dict:
             raise
         except Exception as exc:
             raise ValueError("No se pudo leer el PDF; comprueba que no esté protegido.") from exc
+
+        # OCR selectivo: solo páginas sin suficiente texto extraíble.
+        # Las páginas digitales nunca se envían innecesariamente al OCR.
+        paginas_ocr = 0
+        for indice, texto in enumerate(paginas):
+            if len(texto.strip()) >= MIN_TEXTO_PAGINA:
+                continue
+            from servicio.ocr_local import extraer_pagina
+            reconocido = extraer_pagina(datos, indice)
+            if len(reconocido.strip()) > len(texto.strip()):
+                paginas[indice] = reconocido
+                paginas_ocr += 1
     else:
         raise ValueError("Solo se admiten PDF, TXT y MD.")
-    return agregar(sesion, nombre, paginas)
+    resultado = agregar(sesion, nombre, paginas)
+    resultado["paginas_ocr"] = paginas_ocr if extension == "pdf" else 0
+    resultado["tipo_lectura"] = (
+        "ocr_local" if resultado["paginas_ocr"] else "texto"
+    )
+    return resultado
 
 
 def listar(sesion: str) -> list[dict]:
@@ -187,10 +205,16 @@ def buscar(sesion: str, pregunta: str, limite: int = 3, documento: str | None = 
         documentos = [d for d in documentos if d["nombre"] == documento]
         if not documentos:
             raise ValueError("El documento seleccionado no pertenece a esta sesión.")
+    # Una coincidencia genérica con "duración" no debe justificar
+    # una respuesta sobre préstamos usando documentos de talleres.
+    temas_especificos = {"prestamo", "garantia", "inscripcion", "devolucion"}
+    temas_pedidos = consulta & temas_especificos
     for doc in documentos:
         titulo_tokens = palabras(doc["nombre"])
         for frag in doc["trozos"]:
             tokens = palabras(frag["texto"])
+            if temas_pedidos and not temas_pedidos <= (tokens | titulo_tokens):
+                continue
             coincide = len(consulta & tokens)
             titulo = len(consulta & titulo_tokens)
             puntaje = coincide + 2 * titulo
