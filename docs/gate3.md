@@ -4,7 +4,7 @@ Esta es una **estimación automatizada, no una nota emitida por Skillnest**. Los
 
 **Modo:** servicio HTTP en modo demo con recuperador y generador simulados. Gemini y ChromaDB reales no quedan validados por estas pruebas.
 
-**Intervalo diagnóstico con fuentes no ejecutadas:** 90.8–97.1 de 100 (umbral orientativo 60).
+**Intervalo diagnóstico con fuentes no ejecutadas:** 97.6–97.6 de 100 (umbral orientativo 60).
 
 ## Fuentes ejecutadas
 
@@ -12,7 +12,7 @@ Esta es una **estimación automatizada, no una nota emitida por Skillnest**. Los
 |---|---:|---|
 | `ficha` | 100.0% | archivo verificable en el repositorio |
 | `decisiones` | 85.7% | 6/7 |
-| `frio` | PENDIENTE | NO EJECUTADA: ejecutar con --completo para instalación nueva |
+| `frio` | 100.0% | 5/5 |
 | `demo` | 100.0% | 8/8 |
 | `stack` | 100.0% | 7/7 |
 | `ejecucion` | 100.0% | 5/5 |
@@ -27,7 +27,7 @@ Esta es una **estimación automatizada, no una nota emitida por Skillnest**. Los
 | `parciales` | 100.0% | 65 tests |
 | `riesgos` | 100.0% | 6/6 |
 | `secretos` | 100.0% | 5/5 |
-| `registro` | 83.3% | REGISTRO HISTÓRICO puede estar desactualizado: 5/6 |
+| `registro` | 100.0% | 6/6 |
 | `readme` | 100.0% | 8/8 |
 | `transferencia` | 33.3% | TRANSFERENCIA PENDIENTE: 2/6 |
 | `guion` | 100.0% | 9/9 |
@@ -38,11 +38,11 @@ Esta es una **estimación automatizada, no una nota emitida por Skillnest**. Los
 | Criterio | Peso | Intervalo observado |
 |---|---:|---:|
 | C1: Problema, requerimientos y arquitectura | 10 | 9.3–9.3 |
-| C2: Funcionamiento de punta a punta | 25 | 18.8–25.0 |
+| C2: Funcionamiento de punta a punta | 25 | 25.0–25.0 |
 | C3: Integración IA, orquestación y RAG | 15 | 15.0–15.0 |
 | C4: Backend FastAPI y Docker | 15 | 15.0–15.0 |
 | C5: QA y pruebas | 10 | 10.0–10.0 |
-| C6: Seguridad, riesgos y trazabilidad | 10 | 9.4–9.4 |
+| C6: Seguridad, riesgos y trazabilidad | 10 | 10.0–10.0 |
 | C7: Documentación técnica | 5 | 3.3–3.3 |
 | C8: Demo y defensa | 10 | 10.0–10.0 |
 
