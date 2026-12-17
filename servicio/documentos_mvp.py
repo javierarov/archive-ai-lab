@@ -176,15 +176,20 @@ def limpiar(sesion: str) -> None:
     SESIONES.pop(comprobar_sesion(sesion), None)
 
 
-def buscar(sesion: str, pregunta: str, limite: int = 3) -> list[dict]:
+def buscar(sesion: str, pregunta: str, limite: int = 3, documento: str | None = None) -> list[dict]:
     consulta = palabras(pregunta)
     consulta_simple = unicodedata.normalize("NFKD", pregunta.lower())
     consulta_simple = "".join(x for x in consulta_simple if not unicodedata.combining(x))
     generica = bool(re.search(r"\b(resum\w*|trat\w*|contenido|principal)\b", consulta_simple))
     candidatos = []
-    for documento in SESIONES.get(comprobar_sesion(sesion), []):
-        titulo_tokens = palabras(documento["nombre"])
-        for frag in documento["trozos"]:
+    documentos = SESIONES.get(comprobar_sesion(sesion), [])
+    if documento is not None:
+        documentos = [d for d in documentos if d["nombre"] == documento]
+        if not documentos:
+            raise ValueError("El documento seleccionado no pertenece a esta sesión.")
+    for doc in documentos:
+        titulo_tokens = palabras(doc["nombre"])
+        for frag in doc["trozos"]:
             tokens = palabras(frag["texto"])
             coincide = len(consulta & tokens)
             titulo = len(consulta & titulo_tokens)
@@ -200,14 +205,14 @@ def buscar(sesion: str, pregunta: str, limite: int = 3) -> list[dict]:
     return salida
 
 
-def preguntar(sesion: str, pregunta: str, usar_gemini: bool = False) -> dict:
+def preguntar(sesion: str, pregunta: str, usar_gemini: bool = False, documento: str | None = None) -> dict:
     if not isinstance(pregunta, str) or not 3 <= len(pregunta.strip()) <= 500:
         raise ValueError("La pregunta debe contener entre 3 y 500 caracteres.")
     if not listar(sesion):
         raise ValueError("Primero carga un documento o elige un ejemplo.")
-    fuentes = buscar(sesion, pregunta)
+    fuentes = buscar(sesion, pregunta, documento=documento)
     if not fuentes:
-        return {"estado": "sin_contexto_seguro", "respuesta": "No encontré fragmentos relacionados con esa pregunta en los documentos cargados.", "fuentes": [], "modo": "extractivo"}
+        return {"estado": "sin_contexto_seguro", "respuesta": "No encontré fragmentos relacionados con esa pregunta en el documento seleccionado." if documento else "No encontré fragmentos relacionados con esa pregunta en los documentos cargados.", "fuentes": [], "modo": "extractivo"}
     if usar_gemini:
         return respuesta_gemini(pregunta, fuentes)
     lineas = ["Estos son los fragmentos más relacionados que encontré (sin IA generativa):"]
