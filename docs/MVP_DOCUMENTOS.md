@@ -7,10 +7,26 @@ Esta versión añade una tarea comprensible para cualquier persona: **consultar 
 1. Actualiza el repositorio a la rama `feature/gate3-preguntale-documentos`.
 2. Ejecuta `docker compose up -d --build --wait --wait-timeout 120`.
 3. Abre **http://127.0.0.1:8088/explorar**.
-4. El documento ficticio «Bases de un taller creativo» se carga automáticamente al abrir la página.
+4. El documento ficticio «Bases de un taller creativo» se carga automáticamente al abrir la página. Un visor PDF muestra su apariencia al lado de las preguntas, con texto seleccionable.
 5. Pregunta «¿Cuándo es el taller?», «¿Cuánto cuesta?» o «¿Necesito experiencia previa?».
-6. Prueba otro documento de ejemplo, o carga un PDF con texto seleccionable, TXT o MD.
-7. Para contrastar el caso fuera de alcance, pregunta «¿Cuál es la masa de Júpiter?».
+6. Prueba «Reglamento de biblioteca comunitaria» y «Programa de feria barrial de oficios», o carga un PDF con texto seleccionable, TXT o MD. Se pueden abrir y descargar los PDF de ejemplo desde el visor.
+7. Para contrastar el caso fuera de alcance, pregunta «¿Cuál es la masa de Júpiter?». Si ya cargaste tres ejemplos, usa «Limpiar sesión y cargar otro PDF» antes de subir tu propio archivo.
+
+## Tres documentos visuales verificables
+
+El MVP incorpora tres ejemplos ficticios producidos a partir de un mismo origen de texto, que alimenta tanto la recuperación como la generación PDF:
+
+| Ejemplo | Consulta sencilla | Dato verificable |
+|---|---|---|
+| Bases de un taller creativo | ¿Cuánto cuesta la inscripción? | $12.000 por persona |
+| Reglamento de biblioteca comunitaria | ¿Cuántos libros puedo pedir? | 3 libros; préstamo de 7 días |
+| Programa de feria barrial de oficios | ¿Cuándo es la feria? | 24 de enero de 2027 |
+
+Los PDF de ejemplo son **PDF vectoriales con texto real**, no escaneos; se generan cuando se abre la vista. El archivo `servicio/documentos_visuales.py` reúne todo el texto para evitar contradicciones entre lo visible y lo consultado. Se conserva el ejemplo de «Garantía de una cafetera» del MVP anterior para compatibilidad, pero la pantalla principal presenta estos tres.
+
+**Prueba de carga real:** el script `python verificar_pdf_mvp.py`, con Docker Compose activo, genera cada PDF a través de la API, comprueba que su texto sea extraíble, lo sube como documento nuevo por HTTP, hace una pregunta y confirma que su vista previa está accesible desde el navegador (**12 comprobaciones**). Esta prueba no necesita Gemini ni OCR.
+
+Se pueden probar también PDF externos: su archivo debe contener texto seleccionable (no basta con una imagen).
 
 ## Dos modos, sin confundirlos
 
