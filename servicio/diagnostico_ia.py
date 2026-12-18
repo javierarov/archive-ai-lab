@@ -3,6 +3,12 @@ from __future__ import annotations
 
 import os
 import re
+import random
+import time
+from collections.abc import Callable
+from typing import TypeVar
+
+T = TypeVar("T")
 
 
 def clave_configurada() -> bool:
@@ -10,16 +16,15 @@ def clave_configurada() -> bool:
     return bool(clave) and clave.lower() not in {"tu_clave_aqui", "tu_clave_api", "changeme"}
 
 
-def clasificar_error(exc: Exception) -> str:
-    """Comunica solo código y recomendación. Nunca muestra el error original."""
+def codigo_error(exc: Exception) -> int | None:
+    """Obtiene el código HTTP sin exponer mensajes potencialmente sensibles."""
     codigo = getattr(exc, "status_code", None) or getattr(exc, "code", None)
     respuesta = getattr(exc, "response", None)
     if codigo is None and respuesta is not None:
         codigo = getattr(respuesta, "status_code", None)
-    # El texto bruto se analiza localmente, pero nunca sale en la respuesta HTTP.
     bruto = str(exc)
     if codigo is None:
-        coincidencia = re.search(r"(?<!\d)(400|401|403|404|408|429|500|502|503|504)(?!\d)", bruto)
+        coincidencia = re.search(r"(?<!\\d)(400|401|403|404|408|429|500|502|503|504)(?!\\d)", bruto)
         if coincidencia:
             codigo = int(coincidencia.group(1))
     if codigo is None:
@@ -27,12 +32,42 @@ def clasificar_error(exc: Exception) -> str:
             "RESOURCE_EXHAUSTED": 429, "PERMISSION_DENIED": 403,
             "NOT_FOUND": 404, "UNAVAILABLE": 503,
             "INVALID_ARGUMENT": 400, "UNAUTHENTICATED": 401,
+            "DEADLINE_EXCEEDED": 504, "INTERNAL": 500,
         }
         codigo = next((valor for nombre, valor in etiquetas.items() if nombre in bruto.upper()), None)
     try:
-        codigo = int(codigo)
+        return int(codigo) if codigo is not None else None
     except (ValueError, TypeError):
-        codigo = None
+        return None
+
+
+def invocar_con_reintentos(
+    operacion: Callable[[], T],
+    *,
+    reintentos: int = 2,
+    dormir: Callable[[float], None] | None = None,
+) -> T:
+    """Reintenta solo fallos transitorios con límite y espera exponencial.
+
+    No reintenta 400/401/403/404 (requieren intervención), ni 429
+    (podría ser cuota diaria agotada). No registra prompts ni respuestas.
+    """
+    if not 0 <= reintentos <= 2:
+        raise ValueError("Se permiten como máximo dos reintentos.")
+    pausa = dormir if dormir is not None else time.sleep
+    for intento in range(reintentos + 1):
+        try:
+            return operacion()
+        except Exception as exc:
+            if codigo_error(exc) not in {408, 500, 502, 503, 504} or intento >= reintentos:
+                raise
+            pausa((2 ** intento) + random.uniform(0, 0.3))
+    raise AssertionError("No se alcanzó ninguna respuesta de Gemini.")
+
+
+def clasificar_error(exc: Exception) -> str:
+    """Comunica solo código y recomendación. Nunca muestra el error original."""
+    codigo = codigo_error(exc)
     motivos = {
         400: "La solicitud fue rechazada. Revisa el modelo y la configuración.",
         401: "La autenticación falló. Revisa que GEMINI_API_KEY sea válida.",
@@ -58,7 +93,7 @@ def probar_conexion() -> dict:
     try:
         from langchain_google_genai import ChatGoogleGenerativeAI
         llm = ChatGoogleGenerativeAI(model=modelo, temperature=0, max_retries=0)
-        resultado = llm.invoke("Responde solo OK.")
+        resultado = invocar_con_reintentos(lambda: llm.invoke("Responde solo OK."))
         if not str(resultado.content).strip():
             raise RuntimeError("Gemini devolvió una respuesta vacía.")
     except Exception as exc:
