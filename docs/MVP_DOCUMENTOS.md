@@ -8,9 +8,10 @@ Esta versión añade una tarea comprensible para cualquier persona: **consultar 
 2. Si quieres respuestas redactadas por IA, crea un archivo local `.env` en la raíz con `GEMINI_API_KEY=<tu clave>`. Nunca compartas la clave ni la subas a Git.
 3. Ejecuta `docker compose up -d --build --wait --wait-timeout 120`.
 4. Abre **http://127.0.0.1:8088/explorar** y carga un PDF propio no sensible (digital o escaneado).
-5. Si el PDF tiene páginas sin texto seleccionable, Tesseract procesa esas páginas por OCR local y muestra el número de páginas recuperadas.
-6. Selecciona el documento cargado. Si Gemini está configurado, la opción «Responder con Gemini» se activará automáticamente. Haz preguntas específicas y coteja citas y páginas con el visor PDF.
-7. Pregunta por un dato que no figure en el documento: la aplicación debe abstenerse y no reutilizar otro documento de la sesión.
+5. Si el PDF tiene páginas sin texto suficiente, Tesseract procesa esas páginas por OCR local y muestra el número de páginas recuperadas.
+6. Selecciona el documento cargado. Si existe una clave de Gemini, primero usa **«Probar conexión de IA»**: envía una pregunta neutra al servicio sin transmitir archivos. El diagnóstico devuelve un código de error orientativo sin mostrar credenciales ni texto de documentos.
+7. Para consultar un PDF público o anonimizado, activa manualmente **«Responder con Gemini»**, desmarcado por defecto. Coteja citas y páginas con el visor.
+8. Pregunta por un dato que no figure en el documento: la aplicación debe abstenerse y no reutilizar otro documento de la sesión. Si no activas Gemini, las preguntas globales devuelven **extractos distribuidos**, no un resumen redactado.
 
 Los tres casos ficticios siguen disponibles como referencia secundaria; **ya no se cargan automáticamente**. PDF externos: **hasta 10 MB, máximo 15 páginas**. Tesseract requiere tiempo adicional al procesar imágenes; la primera construcción de Docker descarga paquetes del sistema.
 
@@ -76,3 +77,12 @@ No se deben reutilizar resultados históricos de la rama principal como si hubie
 - `GET /documentos/configuracion`: informa si Gemini está disponible (sin exponer credenciales) y si OCR local está habilitado.
 
 La interfaz sirve de proxy a estos endpoints y evita configuraciones de CORS para el usuario local.
+
+
+## Ajustes de diagnóstico para documentos reales
+
+- Una clave configurada no implica una conexión válida. Usa la prueba neutra de conectividad antes de enviar información documental a Gemini.
+- Una respuesta extractiva sin IA **no es un resumen**. El sistema toma hasta 14 fragmentos distribuidos por el contenido para consultas generales, en lugar de devolver únicamente encabezados de la primera página.
+- El OCR se aplica si una página tiene texto extraíble insuficiente (menos de 160 caracteres), incluso si conserva algunos encabezados. El umbral es heurístico y debe validarse con PDF híbridos.
+- Los errores de Gemini se clasifican por código seguro (por ejemplo, 403 permisos, 404 modelo, 429 cuota, 503 servicio). El mensaje de error original nunca se devuelve a la interfaz porque puede incluir información sensible.
+- **Privacidad**: evita usar certificados personales, credenciales, fichas privadas o documentos institucionales restringidos con Gemini. Usa copias anonimizadas para pruebas de IA. «Limpiar sesión» borra los documentos guardados en memoria de ese servicio. Esto no revoca transmisiones previas al proveedor.
