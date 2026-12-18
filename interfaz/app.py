@@ -92,6 +92,7 @@ async def explorar_proxy(accion: str, request: Request):
     rutas = {
         "lista": "GET",
         "configuracion": "GET",
+        "probar-ia": "POST",
         "ejemplo": "POST",
         "archivo": "POST",
         "preguntar": "POST",
