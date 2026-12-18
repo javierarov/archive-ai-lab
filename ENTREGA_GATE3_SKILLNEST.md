@@ -96,3 +96,12 @@ Comprobación local:
 & $py -m pytest tests/parciales/test_gemini_documental.py -q
 docker compose up -d --build --force-recreate --wait --wait-timeout 180
 ```
+
+
+## Evidencia nueva y pulido para la grabación (18 de diciembre de 2026)
+
+La usuaria observó una **consulta real exitosa con Gemini 3.8 Flash** sobre una infografía pública de turismo interno de SERNATUR, con respuesta en español y fuentes numeradas de la página 1. La captura confirma que se obtuvo una respuesta con citas en esa ejecución concreta. **No implica garantía de fiabilidad continua**; persistieron fallos intermitentes en pruebas anteriores.
+
+Se simplificó la pantalla **Explorar** retirando botones de diagnóstico de Qwen/Gemini y añadiendo una **barra de carga animada e indeterminada** durante la consulta. El indicador solo representa una solicitud en curso, no un porcentaje medido por la API. En **Clásico** se añadieron tres preguntas sugeridas y el enlace «Volver a Inicio», conservando `/consultar`. Los endpoints de diagnóstico continúan disponibles para mantenimiento.
+
+Video: **pendiente de grabación**. Referencia de preparación: [guion](docs/VIDEO_GATE3_MVP.md).
