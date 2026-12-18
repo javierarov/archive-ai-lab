@@ -113,7 +113,7 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
       <p id="estadoGemini" class="note" role="status">Puedes probar la conexión sin transmitir ningún documento.</p>
       <div id="status" role="status"></div>
       <section id="resultado" class="result" aria-live="polite">
-        <h3>Respuesta</h3>
+        <h3 id="tituloRespuesta">Resultado documental</h3>
         <div id="texto" class="answer"></div>
         <h3 style="margin-top:20px">Fuentes utilizadas</h3>
         <div id="fuentes"></div>
@@ -281,7 +281,7 @@ $("probarGemini").addEventListener("click",async()=>{
  $("estadoGemini").textContent="Comprobando conexión con Gemini mediante una pregunta de prueba, sin enviar documentos...";
  try{
   const r=await api("probar-ia",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-  $("estadoGemini").textContent=r.mensaje+" Modelo: "+r.modelo+". Puedes activar la casilla para consultar un PDF público.";
+  $("estadoGemini").textContent=r.mensaje+" Modelo: "+r.modelo+". Una conexión breve exitosa no garantiza que consultas documentales más extensas estén siempre disponibles.";
  }catch(e){
   $("estadoGemini").textContent="Fallo de conexión: "+e.message;
  }finally{boton.disabled=false;}
@@ -301,6 +301,7 @@ $("enviar").addEventListener("click",async()=>{
    body:JSON.stringify({sesion,pregunta,documento:nombreConsultado,usar_gemini:$("gemini").checked})
   });
   if(nombreConsultado!==documentoActivo)return;
+  $("tituloRespuesta").textContent=r.modo==="gemini" ? "Respuesta con IA y citas" : "Extractos documentales, sin IA generativa";
   $("texto").textContent=r.respuesta;
   $("fuentes").replaceChildren();
   for(const f of r.fuentes){
