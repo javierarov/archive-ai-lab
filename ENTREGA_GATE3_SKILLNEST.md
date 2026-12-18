@@ -105,3 +105,19 @@ La usuaria observó una **consulta real exitosa con Gemini 3.8 Flash** sobre una
 Se simplificó la pantalla **Explorar** retirando botones de diagnóstico de Qwen/Gemini y añadiendo una **barra de carga animada e indeterminada** durante la consulta. El indicador solo representa una solicitud en curso, no un porcentaje medido por la API. En **Clásico** se añadieron tres preguntas sugeridas y el enlace «Volver a Inicio», conservando `/consultar`. Los endpoints de diagnóstico continúan disponibles para mantenimiento.
 
 Video: **pendiente de grabación**. Referencia de preparación: [guion](docs/VIDEO_GATE3_MVP.md).
+
+
+## Edición nativa para grabar sin escritorio remoto
+
+Se incorporó una opción de ejecución directa en Windows, con el iniciador
+`Iniciar_Archive_AI_Local.cmd`, el archivo `requirements-local.txt` y la
+API ligera `servicio/local_app.py`. Esta edición evita Docker y las
+dependencias históricas de ChromaDB, conserva Inicio/Explorar, la carga de
+PDF, la recuperación extractiva y los proveedores Qwen local/Gemini cuando
+están configurados en el computador donde se ejecuta.
+
+**Instrucciones:** [ARCHIVE_AI_LOCAL_WINDOWS.md](docs/ARCHIVE_AI_LOCAL_WINDOWS.md).
+La versión local está implementada y cuenta con pruebas automatizadas
+en el repositorio, pero **su ejecución real en el PC de escritorio de la
+autora sigue pendiente de verificación**. La consulta Clásico es una
+demostración estática; no debe confundirse con el flujo real para PDF.
