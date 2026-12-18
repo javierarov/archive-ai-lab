@@ -3,382 +3,255 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Pregúntale a tus documentos | Archive AI Lab</title>
+<title>Explorar | Archive AI Lab</title>
 <style>
-:root{font-family:Inter,Segoe UI,system-ui,sans-serif;color:#eaeefb;background:#0e1424;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#24264a 0%,transparent 45%),#0e1424}
-header{border-bottom:1px solid #334061;background:#11192aeb;padding:17px clamp(18px,5vw,76px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.brand{font-weight:850;letter-spacing:.025em;font-size:18px}.brand span{color:#b2a2ff}
-header nav a{color:#aebbd5;text-decoration:none;font-size:14px}
-main{width:min(1450px,96vw);margin:28px auto 64px}
-h1{font-size:clamp(29px,4vw,45px);margin:8px 0 12px;letter-spacing:-.035em;line-height:1.13}
-h2{font-size:18px;margin:0 0 12px}p{line-height:1.6}
-.lead{color:#b5c4de;max-width:800px;font-size:16px;margin-bottom:27px}
-.pill{font-size:12px;color:#d8cef8;background:#352957;border:1px solid #61559a;padding:7px 10px;border-radius:24px;display:inline-block}
-.layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr);gap:20px;align-items:start}
-.panel{border:1px solid #33415c;border-radius:20px;background:#172034;padding:24px;box-shadow:0 16px 42px #05091436}
-.sub{color:#a6b5ce;font-size:14px;margin:0 0 14px}
-.cards{display:grid;gap:9px}
-.panel-selector{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:18px;row-gap:8px}
-.panel-selector h2,.panel-selector .sub,.panel-selector .footer{grid-column:1/-1}
-.panel-selector .cards{grid-column:2;grid-row:3/span 2}
-.panel-selector .upload{grid-column:1;grid-row:3;margin:0}
-.panel-selector .loaded{grid-column:1;grid-row:4;margin:0}
-.panel-viewer{padding:16px;position:sticky;top:12px}
-.panel-viewer .vista{margin:12px 0 0}
-.panel-viewer .vista iframe{height:min(72vh,840px)}
-.panel-consulta{min-width:0}
-.active-doc{font-size:13px;color:#c4b8ff;background:#241f3f;padding:9px 12px;border-radius:10px;overflow-wrap:anywhere}
-.doc-option{width:100%;text-align:left;margin-top:6px;font-size:12px;padding:8px 10px;background:#182f4b}
-.doc-option[aria-pressed="true"]{border-color:#a78bfa;background:#373163;color:#fff}
-.example[aria-pressed="true"]{border-color:#a78bfa;background:#373163}
-.viewer-empty{padding:32px 18px;text-align:center;color:#b1c0d8;font-size:14px;line-height:1.55}
-
-button{cursor:pointer;font:inherit;transition:.16s ease;border:1px solid #66739a;border-radius:10px;background:#293653;color:#f1f2ff;padding:11px 14px}
-button:hover{background:#3c4b70}button:disabled{opacity:.45;cursor:wait}
-.example{display:flex;align-items:start;text-align:left;gap:10px;border-color:#46516e}
-.example strong{display:block;font-size:14px}.example small{display:block;font-size:12px;color:#b8c4da;margin-top:4px}
-.upload{display:block;margin-top:20px;padding:18px;border:1px dashed #7585ab;border-radius:14px;background:#1b2942;cursor:pointer;text-align:center;color:#f3efff}
-.upload input{width:100%;font-size:12px;margin-top:10px}
-.upload small{display:block;color:#afbdd7;margin-top:5px}
-.loaded{margin:16px 0;padding:12px;border:1px solid #425778;border-radius:12px;background:#10223b}
-.loaded-item{color:#cbebff;font-size:13px;padding:5px 0}
-.question{width:100%;padding:15px;min-height:114px;border:1px solid #63718d;color:white;background:#0d1729;border-radius:12px;font:inherit;resize:vertical}
-.question:focus{outline:2px solid #9b84f0;outline-offset:1px}
-.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
-.chip{border-radius:25px;font-size:12px;padding:7px 11px;color:#d9e3f5}
-.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.provider{display:flex;align-items:center;gap:8px;font-size:13px;color:#e2e2fc}
-.provider select{font:inherit;background:#253451;color:#f2efff;border:1px solid #65739d;border-radius:10px;padding:9px 12px;max-width:100%}
-.provider select:focus{outline:2px solid #b39cff}
-.primary{background:#967bf3;border-color:#967bf3;color:#101126;font-weight:780}
-.primary:hover{background:#baa8ff}
-label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
-.mode input{accent-color:#9c88fa}
-.note{font-size:12px;color:#9db0d1;margin:12px 0 0}
-#status{font-size:13px;margin:16px 0;color:#b4c7ef;min-height:20px}
-.result{margin-top:22px;border-top:1px solid #3b4c6b;padding-top:20px;display:none}
-.result h3{font-size:16px;margin:0 0 10px}
-.answer{background:#0d1729;border:1px solid #435474;border-radius:12px;padding:18px;color:#e6ebf7;line-height:1.65;white-space:pre-wrap;font-size:14px}
-.source{margin-top:12px;border:1px solid #465475;border-radius:12px;padding:13px;background:#1b2c45}
-.source strong{font-size:13px;color:#d9cfff}.source p{color:#bccbe4;font-size:12px;margin:8px 0 0}
-.vista{margin:16px 0 4px;border:1px solid #405577;border-radius:14px;overflow:hidden;background:#10182c}.vista-head{padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.vista-head strong{font-size:13px}.vista-head a{font-size:12px;color:#c3b5ff}.vista iframe{width:100%;height:485px;border:0;background:#fff;display:none}.clear{font-size:12px;padding:6px 10px;margin-top:10px}
-.footer{font-size:12px;color:#95a7c5;margin-top:20px;line-height:1.55}
-@media(max-width:920px){.layout{grid-template-columns:1fr}.panel-selector{display:block}.panel-selector .upload{margin-top:14px}.panel-selector .loaded{margin-top:14px}.panel-viewer{position:static}.panel-viewer .vista iframe{height:480px}main{margin-top:24px}.panel{padding:18px}}
+:root{font-family:Inter,Segoe UI,system-ui,sans-serif;color:#edf0fb;background:#0e1424;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 7% 0%,#26264a 0,transparent 50%),#0e1424}
+header{padding:16px clamp(18px,4vw,70px);border-bottom:1px solid #34435e;background:#101727eb;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-weight:850;letter-spacing:.025em;font-size:17px}.brand span{color:#ad9cff}
+nav{display:flex;gap:20px}nav a{color:#b8c8e2;text-decoration:none;font-size:13px}nav a[aria-current=page]{color:#d7c6ff;font-weight:700}
+main{width:min(1530px,97vw);margin:25px auto 65px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 3px 17px;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,37px);margin:0;letter-spacing:-.035em}
+.ghost-link{color:#c4b5ff;text-decoration:none;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);gap:18px;align-items:start}
+.panel{background:#172034;border:1px solid #354460;border-radius:18px;padding:20px;min-width:0;box-shadow:0 15px 38px #070a1836}
+.panel h2{font-size:17px;margin:0 0 14px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}
+.topline strong{overflow-wrap:anywhere;font-size:14px}
+.topline a{font-size:12px;color:#cbb8ff}
+.vista{border:1px solid #41516f;border-radius:12px;background:#131a2b;overflow:hidden}
+.vista iframe{display:none;width:100%;height:min(78vh,850px);min-height:465px;border:0;background:white}
+.empty{display:grid;place-items:center;padding:80px 20px;color:#abbad3;text-align:center;font-size:14px}
+.doc-selector{display:flex;align-items:center;gap:10px;margin-bottom:17px}
+.doc-selector label{font-size:12px;color:#a9b8d2}
+select{min-width:0;flex:1;background:#263653;border:1px solid #63718c;border-radius:10px;color:#f1f0ff;font:inherit;padding:10px;font-size:13px}
+textarea{width:100%;height:122px;min-height:100px;resize:vertical;background:#0e1829;color:#fff;border:1px solid #65718d;border-radius:12px;padding:15px;font:inherit;font-size:14px}
+textarea:focus,select:focus{outline:2px solid #ac93ff;outline-offset:1px}
+.suggestions{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 18px}
+button{font:inherit;cursor:pointer;color:#f2efff;background:#263653;border:1px solid #5a6a8c;border-radius:11px;padding:10px 12px}
+button:hover{background:#3a4a70}button:disabled{opacity:.5;cursor:wait}
+.chip{border-radius:24px;padding:7px 11px;font-size:12px}
+.row-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.model-select{font-size:13px;display:flex;align-items:center;gap:7px;flex:1;min-width:200px}
+.model-select select{width:100%}
+.primary{background:#987bf3;color:#141126;border-color:#987bf3;font-weight:750}
+.primary:hover{background:#baa7ff}
+.mini-actions{display:flex;gap:9px;margin-top:10px}
+.mini-actions button{font-size:12px;padding:7px 10px;border-radius:22px}
+.status{font-size:12px;color:#b8c8e2;min-height:18px;margin:12px 0 0}
+.warning{font-size:12px;color:#e0c1ff;margin:10px 0 0}
+.result{display:none;margin-top:20px;border-top:1px solid #3a4d6b;padding-top:20px}
+.result h3{font-size:15px;margin:0 0 12px}
+.answer{background:#0f182b;border:1px solid #435575;border-radius:12px;white-space:pre-wrap;line-height:1.65;font-size:14px;padding:18px;overflow-wrap:anywhere}
+.source{width:100%;background:#1d2f49;text-align:left;display:block;margin-top:9px;padding:13px;font-size:12px}
+.source strong{display:block;color:#ded1ff;margin-bottom:8px}.source span{color:#bfd0e8;display:block;line-height:1.45}
+.linkable:hover{background:#314364}
+.help{font-size:12px;color:#aebddb}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.vista iframe{height:520px}}
 </style>
 </head>
 <body>
-<header><div class="brand">ARCHIVE <span>AI LAB</span></div><nav><a href="/">Volver al laboratorio clásico</a></nav></header>
+<header>
+ <div class="brand">ARCHIVE <span>AI LAB</span></div>
+ <nav><a href="/">Inicio</a><a href="/explorar" aria-current="page">Explorar</a><a href="/clasico">Clásico</a></nav>
+</header>
 <main>
-  <span class="pill">Lectura documental con PDF real · OCR local · consulta con Gemini</span>
-  <h1>Pregúntale a tus documentos</h1>
-  <p class="lead">Carga tus propios documentos, incluso PDF escaneados. Archive AI Lab extrae el texto (mediante OCR local cuando hace falta) y puede responder con Gemini, citando las páginas consultadas. Los casos ficticios siguen disponibles únicamente como ejemplo.</p>
-  <div class="layout">
-    <section class="panel panel-selector">
-      <h2>1 · Carga un documento real</h2>
-      <p class="sub">Prioriza tus PDF reales: lectura de texto y OCR local automático cuando una página está escaneada. Puedes consultar un documento a la vez.</p>
-      <div class="cards">
-        <p class="sub" style="margin:0 0 4px">Ejemplos ficticios (opcionales)</p>
-        <button class="example" data-tipo="taller_visual"><span>🎨</span><span><strong>Bases de un taller creativo</strong><small>Fechas, precios, inscripción y materiales</small></span></button>
-        <button class="example" data-tipo="feria_visual"><span>☕</span><span><strong>Programa de feria barrial</strong><small>Actividades, fechas y participación</small></span></button>
-        <button class="example" data-tipo="biblioteca_visual"><span>📚</span><span><strong>Reglamento de biblioteca comunitaria</strong><small>Horarios, préstamos y multas</small></span></button>
-      </div>
-      <label class="upload" for="archivo"><strong>Seleccionar un PDF real para analizar</strong><small>PDF digital o escaneado con OCR local, TXT o MD · máximo 10 MB · PDF hasta 15 páginas</small>
-        <input id="archivo" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain"/>
-      </label>
-      <div class="loaded"><strong style="font-size:13px">Documentos en esta sesión</strong><div id="lista" class="loaded-item">Ninguno todavía</div><button type="button" id="limpiar" class="clear">Limpiar sesión y cargar otro PDF</button></div>
-      <p class="footer">Los archivos se almacenan temporalmente en memoria del servidor, no en el repositorio. No cargues documentos personales, privados ni confidenciales. Reiniciar el servicio elimina las sesiones.</p>
-    </section>
-    <section class="panel panel-viewer" aria-label="Vista previa del documento">
-      <div class="vista-head"><strong id="tituloVista">Vista del documento</strong><a id="descarga" target="_blank" rel="noopener" hidden>Abrir o descargar PDF</a></div>
-      <div class="vista">
-        <iframe id="visor" title="Documento con texto seleccionable"></iframe>
-        <div id="visorAviso" class="viewer-empty">Selecciona un documento para verlo aquí.</div>
-      </div>
-    </section>
-    <section class="panel panel-consulta">
-      <h2>2 · Consulta el documento con IA</h2>
-      <p id="docEnConsulta" class="active-doc">Selecciona un documento para hacer consultas.</p>
-      <p class="sub">Pregunta por la información del PDF activo. Las respuestas se limitarán a sus fragmentos y páginas.</p>
-      <textarea id="pregunta" class="question" maxlength="500" placeholder="¿Qué quieres saber sobre el documento?"></textarea>
-      <div id="sugerencias" class="suggestions">
-        <button class="chip" data-pregunta="¿Cuándo es el taller?">¿Cuándo es el taller?</button>
-        <button class="chip" data-pregunta="¿Cuánto cuesta participar?">¿Cuánto cuesta?</button>
-        <button class="chip" data-pregunta="¿Qué debo llevar?">¿Qué debo llevar?</button>
-        <button class="chip" data-pregunta="Resume el documento">Resúmelo</button>
-      </div>
-      <div class="actions">
-        <label class="provider" for="proveedor">Motor de respuesta
-          <select id="proveedor">
-            <option value="local">Qwen local (Ollama)</option>
-            <option value="extractivo">Solo fragmentos (sin IA)</option>
-            <option value="gemini">Gemini (nube)</option>
-          </select>
-        </label>
-        <button id="enviar" class="primary">Consultar documento</button>
-        <button type="button" id="probarLocal" class="chip">Comprobar Qwen local</button>
-        <button type="button" id="probarGemini" class="chip">Probar Gemini</button>
-      </div>
-      <p id="notaModo" class="note">En modo local el PDF, OCR y respuesta permanecen en tu computador. Gemini envía los fragmentos recuperados al proveedor externo.</p>
-      <p id="estadoLocal" class="note" role="status">Comprobando disponibilidad del modelo local...</p>
-      <p id="estadoGemini" class="note" role="status">Prueba Gemini opcional, sin transmitir documentos.</p>
-      <div id="status" role="status"></div>
-      <section id="resultado" class="result" aria-live="polite">
-        <h3 id="tituloRespuesta">Resultado documental</h3>
-        <div id="texto" class="answer"></div>
-        <h3 style="margin-top:20px">Fuentes utilizadas</h3>
-        <div id="fuentes"></div>
-      </section>
-    </section>
-  </div>
+ <div class="heading"><h1>Explorar documento</h1><a href="/" class="ghost-link">Cambiar o cargar PDF</a></div>
+ <div class="layout">
+  <section class="panel">
+   <div class="topline">
+    <strong id="tituloVista">Sin documento seleccionado</strong>
+    <a id="descarga" target="_blank" rel="noopener" hidden>Abrir PDF</a>
+   </div>
+   <div class="vista">
+    <iframe id="visor" title="Visor del documento PDF"></iframe>
+    <div id="visorAviso" class="empty"><a href="/" class="ghost-link">Cargar un documento desde Inicio</a></div>
+   </div>
+  </section>
+  <section class="panel">
+   <h2>Consulta con IA</h2>
+   <div class="doc-selector"><label for="documento">Documento</label><select id="documento" aria-label="Documento activo"></select></div>
+   <textarea id="pregunta" maxlength="500" placeholder="Escribe tu pregunta..." aria-label="Pregunta sobre el documento"></textarea>
+   <div class="suggestions">
+    <button class="chip" type="button" data-pregunta="¿De qué trata este documento?">¿De qué trata?</button>
+    <button class="chip" type="button" data-pregunta="¿Cuáles son sus puntos principales?">Puntos principales</button>
+    <button class="chip" type="button" data-pregunta="Resume el documento">Resumir</button>
+   </div>
+   <div class="row-actions">
+    <label class="model-select" for="proveedor">Modelo
+     <select id="proveedor">
+      <option value="local">Qwen local</option>
+      <option value="extractivo">Sin IA</option>
+      <option value="gemini">Gemini</option>
+     </select>
+    </label>
+    <button id="enviar" class="primary" type="button">Consultar</button>
+   </div>
+   <div class="mini-actions">
+    <button id="probarLocal" type="button">Comprobar Qwen</button>
+    <button id="probarGemini" type="button" hidden>Probar Gemini</button>
+   </div>
+   <p id="notaNube" class="warning" hidden>Gemini envía fragmentos del documento a un servicio externo.</p>
+   <p id="estadoLocal" class="status" role="status"></p>
+   <p id="status" class="status" role="status"></p>
+   <section id="resultado" class="result" aria-live="polite">
+    <h3 id="tituloRespuesta">Resultado</h3>
+    <div id="texto" class="answer"></div>
+    <h3 style="margin-top:20px">Fuentes</h3>
+    <div id="fuentes"></div>
+   </section>
+  </section>
+ </div>
 </main>
 <script>
 const idClave="archive-ai-lab-docs-session";
+const idActivo="archive-ai-lab-active-doc";
 let sesion=sessionStorage.getItem(idClave);
 if(!sesion){sesion=crypto.randomUUID();sessionStorage.setItem(idClave,sesion);}
 const $=(id)=>document.getElementById(id);
+let documentoActivo=null;
+let documentosCargados=[];
+let urlVista="";
 const conocidos={
  "Bases de un taller creativo":"taller_visual",
  "Reglamento de préstamo de biblioteca comunitaria":"biblioteca_visual",
  "Programa de feria barrial de oficios":"feria_visual"
 };
-const grupos={
- taller_visual:["¿Cuándo es el taller?","¿Cuánto cuesta participar?","¿Qué debo llevar?","Resume el documento"],
- feria_visual:["¿Cuándo es la feria?","¿Es gratuita la entrada?","¿A qué hora empiezan las actividades?","Resume el documento"],
- biblioteca_visual:["¿Cuántos libros puedo pedir?","¿Cuánto dura el préstamo?","¿Hay multas por atraso?","Resume el documento"]
-};
-const preguntasGenerales=["¿De qué trata este documento?","¿Cuáles son los puntos importantes?","¿Qué fechas menciona?","Resume el documento"];
-let documentoActivo=null;
-let documentosCargados=[];
-const vistasLocales=new Map();
 const estado=(mensaje)=>{$("status").textContent=mensaje;};
-
+async function api(accion,opciones={}){
+ const respuesta=await fetch("/explorar-api/"+accion,opciones);
+ const datos=await respuesta.json();
+ if(!respuesta.ok)throw Error(datos.error||"No se pudo completar la acción.");
+ return datos;
+}
+function paginaPDF(numero){
+ if(!urlVista)return;
+ $("visor").src=urlVista+"#page="+Math.max(1,Number(numero)||1);
+}
 function mostrarVista(url){
+ urlVista=url;
  $("visor").src=url;
  $("visor").style.display="block";
  $("visorAviso").hidden=true;
  $("descarga").hidden=false;
  $("descarga").href=url;
 }
-function borrarVista(mensaje="Selecciona un documento para verlo aquí."){
+function borrarVista(mensaje){
+ urlVista="";
  $("visor").removeAttribute("src");
  $("visor").style.display="none";
  $("visorAviso").hidden=false;
- $("visorAviso").textContent=mensaje;
+ $("visorAviso").textContent=mensaje||"No hay vista PDF disponible.";
  $("descarga").hidden=true;
  $("descarga").removeAttribute("href");
 }
-function liberarVistasLocales(){
- for(const url of vistasLocales.values())URL.revokeObjectURL(url);
- vistasLocales.clear();
-}
-async function api(accion,opts={}){
- const respuesta=await fetch("/explorar-api/"+accion,opts);
- const datos=await respuesta.json();
- if(!respuesta.ok)throw Error(datos.error||"No fue posible completar la acción.");
- return datos;
-}
-function actualizarSugerencias(tipo){
- const preguntas=grupos[tipo]||preguntasGenerales;
- document.querySelectorAll("[data-pregunta]").forEach((b,i)=>{
-  b.dataset.pregunta=preguntas[i];
-  b.textContent=preguntas[i];
- });
-}
-function renderLista(documentos){
- documentosCargados=[...documentos];
- $("lista").replaceChildren();
- if(!documentos.length){
-  $("lista").textContent="Ninguno todavía";
- }else{
-  for(const documento of documentos){
-   const item=document.createElement("button");
-   item.type="button";
-   item.className="doc-option";
-   item.textContent=documento.nombre+" · "+documento.fragmentos+" fragmentos";
-   item.setAttribute("aria-pressed",String(documento.nombre===documentoActivo));
-   item.addEventListener("click",()=>activarDocumento(documento.nombre));
-   $("lista").appendChild(item);
-  }
+function actualizarSelector(){
+ $("documento").replaceChildren();
+ for(const doc of documentosCargados){
+  const opt=document.createElement("option");
+  opt.value=doc.nombre;
+  opt.textContent=doc.nombre;
+  $("documento").append(opt);
  }
- document.querySelectorAll("[data-tipo]").forEach(b=>{
-  const activo=conocidos[documentoActivo]===b.dataset.tipo;
-  b.setAttribute("aria-pressed",String(activo));
- });
+ $("documento").disabled=!documentosCargados.length;
 }
 function activarDocumento(nombre){
- if(!documentosCargados.some(d=>d.nombre===nombre)){
-  estado("Ese documento ya no está disponible en la sesión.");
-  return;
- }
+ if(!documentosCargados.some(d=>d.nombre===nombre))return;
  documentoActivo=nombre;
- renderLista(documentosCargados);
- $("docEnConsulta").textContent="Documento seleccionado: "+nombre;
+ sessionStorage.setItem(idActivo,nombre);
+ $("documento").value=nombre;
  $("tituloVista").textContent=nombre;
  const tipo=conocidos[nombre];
- actualizarSugerencias(tipo);
- if(vistasLocales.has(nombre)){
-  mostrarVista(vistasLocales.get(nombre));
- }else if(tipo){
-  mostrarVista("/explorar-documento/"+tipo);
- }else{
-  borrarVista("La vista del archivo original no se conserva al recargar la página. Puedes seguir consultando su texto o volver a cargar el PDF para visualizarlo.");
- }
- $("pregunta").value="";
+ if(tipo)mostrarVista("/explorar-documento/"+tipo);
+ else if(/\.pdf$/i.test(nombre))mostrarVista(
+  "/explorar-documento-cargado?sesion="+encodeURIComponent(sesion)+"&nombre="+encodeURIComponent(nombre));
+ else borrarVista("Documento de texto cargado. Puedes consultarlo a la derecha.");
  $("resultado").style.display="none";
- estado("Todas las preguntas se limitarán a: "+nombre);
+ $("pregunta").value="";
+ estado("");
 }
-async function ejemplo(tipo,silencioso=false){
- try{
-  estado("Cargando documento de ejemplo...");
-  const respuesta=await api("ejemplo",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({sesion,ejemplo:tipo})
-  });
-  renderLista(respuesta.documentos);
-  activarDocumento(respuesta.documento.nombre);
-  estado("Documento de ejemplo cargado. Ya puedes consultar únicamente este documento.");
-  if(!silencioso)$("pregunta").focus();
- }catch(e){estado("Error: "+e.message);}
-}
-document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",()=>ejemplo(b.dataset.tipo)));
-document.querySelectorAll("[data-pregunta]").forEach(b=>b.addEventListener("click",()=>{
- $("pregunta").value=b.dataset.pregunta;
- $("pregunta").focus();
+$("documento").addEventListener("change",()=>activarDocumento($("documento").value));
+document.querySelectorAll("[data-pregunta]").forEach(btn=>btn.addEventListener("click",()=>{
+ $("pregunta").value=btn.dataset.pregunta;$("pregunta").focus();
 }));
-$("limpiar").addEventListener("click",async()=>{
- try{
-  const r=await api("limpiar",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({sesion})
-  });
-  liberarVistasLocales();
-  documentoActivo=null;
-  renderLista(r.documentos);
-  borrarVista();
-  $("tituloVista").textContent="Vista del documento";
-  $("docEnConsulta").textContent="Selecciona un documento para hacer consultas.";
-  $("pregunta").value="";
-  $("resultado").style.display="none";
-  actualizarSugerencias(null);
-  estado("Sesión vaciada. Puedes cargar hasta tres documentos nuevos.");
- }catch(e){estado("Error: "+e.message);}
-});
-$("archivo").addEventListener("change",async(e)=>{
- const archivo=e.target.files[0];if(!archivo)return;
- try{
-  if(archivo.size>10*1024*1024)throw Error("El archivo supera 10 MB.");
-  estado("Leyendo "+archivo.name+"...");
-  const ruta="archivo?sesion="+encodeURIComponent(sesion)+"&nombre="+encodeURIComponent(archivo.name);
-  const respuesta=await api(ruta,{
-   method:"POST",headers:{"Content-Type":archivo.type||"application/octet-stream"},
-   body:archivo
-  });
-  const nombre=respuesta.documento.nombre;
-  if(vistasLocales.has(nombre))URL.revokeObjectURL(vistasLocales.get(nombre));
-  vistasLocales.delete(nombre);
-  if(/\.pdf$/i.test(nombre))vistasLocales.set(nombre,URL.createObjectURL(archivo));
-  renderLista(respuesta.documentos);
-  activarDocumento(nombre);
-  if(!/\.pdf$/i.test(nombre))borrarVista("El documento de texto está disponible para preguntas, pero no tiene una vista PDF.");
-  const n=respuesta.documento.paginas_ocr||0;
-  estado("Archivo cargado: "+nombre+". "+(n?"OCR local aplicado en "+n+" página(s). ":"Texto recuperado directamente. ")+"Preguntas limitadas a este documento.");
- }catch(e){estado("Error: "+e.message);}
- e.target.value="";
-});
+function actualizarAviso(){
+ $("notaNube").hidden=$("proveedor").value!=="gemini";
+}
+$("proveedor").addEventListener("change",actualizarAviso);
 async function comprobarLocal(){
- const boton=$("probarLocal");
- boton.disabled=true;
- $("estadoLocal").textContent="Comprobando el servicio Ollama desde Docker...";
+ const boton=$("probarLocal");boton.disabled=true;
  try{
   const r=await api("modelo-local");
-  $("estadoLocal").textContent=(r.disponible?"✓ ":"")+"Qwen local: "+r.mensaje+" Modelo: "+r.modelo;
-  if(r.disponible)$("proveedor").value="local";
-  actualizarAvisoProveedor();
+  $("estadoLocal").textContent=r.disponible?"Qwen local conectado · "+r.modelo:r.mensaje;
   return r.disponible;
- }catch(e){
-  $("estadoLocal").textContent="Qwen local: no se pudo comprobar la conexión desde Docker. "+e.message;
-  return false;
- }finally{
-  boton.disabled=false;
- }
+ }catch(e){$("estadoLocal").textContent=e.message;return false;}
+ finally{boton.disabled=false;}
 }
-function actualizarAvisoProveedor(){
- const proveedor=$("proveedor").value;
- $("notaModo").textContent=proveedor==="local"
-  ? "Modo local: el documento, el OCR y los fragmentos se procesan en tu equipo mediante Qwen/Ollama. Las citas indican el texto documental de origen."
-  : proveedor==="gemini"
-  ? "Atención: al consultar con Gemini se envían fragmentos del documento al proveedor externo. Usa solo archivos públicos o anonimizados."
-  : "Modo extractivo: muestra fragmentos del documento, pero no redacta una respuesta mediante inteligencia artificial.";
-}
-$("proveedor").addEventListener("change",actualizarAvisoProveedor);
 $("probarLocal").addEventListener("click",comprobarLocal);
 $("probarGemini").addEventListener("click",async()=>{
- const boton=$("probarGemini");
- boton.disabled=true;
- $("estadoGemini").textContent="Comprobando conexión con Gemini mediante una pregunta de prueba, sin enviar documentos...";
+ estado("Comprobando Gemini...");
  try{
   const r=await api("probar-ia",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-  $("estadoGemini").textContent=r.mensaje+" Modelo: "+r.modelo+". Una conexión breve exitosa no garantiza que consultas documentales más extensas estén siempre disponibles.";
- }catch(e){
-  $("estadoGemini").textContent="Fallo de conexión: "+e.message;
- }finally{boton.disabled=false;}
+  estado("Gemini conectado · "+r.modelo);
+ }catch(e){estado("Error: "+e.message);}
 });
 $("enviar").addEventListener("click",async()=>{
  const pregunta=$("pregunta").value.trim();
- if(!documentoActivo){estado("Selecciona un documento antes de preguntar.");return;}
- if(pregunta.length<3){estado("Escribe una pregunta de al menos tres caracteres.");return;}
+ if(!documentoActivo){estado("Carga un documento desde Inicio.");return;}
+ if(pregunta.length<3){estado("Escribe una pregunta.");return;}
  const nombreConsultado=documentoActivo;
- const boton=$("enviar");
- boton.disabled=true;
+ const proveedor=$("proveedor").value;
+ const boton=$("enviar");boton.disabled=true;
  $("resultado").style.display="none";
+ estado("Analizando documento...");
  try{
-  estado("Buscando únicamente en "+nombreConsultado+"...");
-  const r=await api("preguntar",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({sesion,pregunta,documento:nombreConsultado,proveedor:$("proveedor").value})
-  });
+  const r=await api("preguntar",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({sesion,pregunta,documento:nombreConsultado,proveedor})});
   if(nombreConsultado!==documentoActivo)return;
-  $("tituloRespuesta").textContent=r.modo==="local" ? "Respuesta de Qwen local con citas" : r.modo==="gemini" ? "Respuesta de Gemini con citas" : "Extractos documentales, sin IA generativa";
+  const conFuentes=r.estado==="completado"&&r.fuentes.length>0;
+  $("tituloRespuesta").textContent=!conFuentes?"Resultado":r.modo==="local"?"Respuesta de Qwen":r.modo==="gemini"?"Respuesta de Gemini":"Extractos";
   $("texto").textContent=r.respuesta;
   $("fuentes").replaceChildren();
   for(const f of r.fuentes){
-   const d=document.createElement("div");
-   d.className="source";
-   const titulo=document.createElement("strong");
-   titulo.textContent="["+f.numero+"] "+f.titulo+", página "+f.pagina;
-   const p=document.createElement("p");
-   p.textContent=f.texto;
-   d.append(titulo,p);
-   $("fuentes").appendChild(d);
+   const b=document.createElement("button");
+   b.type="button";
+   b.className="source linkable";
+   const title=document.createElement("strong");
+   title.textContent="["+f.numero+"] "+f.titulo+" · Página "+f.pagina;
+   const excerpt=document.createElement("span");
+   excerpt.textContent=f.texto;
+   b.append(title,excerpt);
+   b.addEventListener("click",()=>paginaPDF(f.pagina));
+   $("fuentes").append(b);
   }
-  if(!r.fuentes.length)$("fuentes").textContent="Sin fragmentos citados.";
+  if(!r.fuentes.length)$("fuentes").textContent="Sin fuentes citadas.";
   $("resultado").style.display="block";
-  estado("Estado: "+r.estado+" · Documento: "+nombreConsultado+" · Modo: "+(r.modo==="local"?"Qwen local":r.modo==="gemini"?"Gemini":"fragmentos, sin IA generativa"));
- }catch(e){if(nombreConsultado===documentoActivo)estado("Error: "+e.message);}
+  estado(!conFuentes?"Consulta completada sin evidencia suficiente.":"Consulta completada.");
+ }catch(e){if(documentoActivo===nombreConsultado)estado("Error: "+e.message);}
  finally{boton.disabled=false;}
 });
 (async()=>{
  try{
-  const config=await api("configuracion");
-  $("probarGemini").disabled=!config.gemini_disponible;
-  $("estadoGemini").textContent=config.gemini_disponible
-   ? "Gemini disponible para probar (opcional, en la nube)." : "Gemini no configurado (no afecta el modo local).";
-  $("proveedor").value="local";
-  actualizarAvisoProveedor();
-  const listo=await comprobarLocal();
-  if(!listo){
-   $("proveedor").value="extractivo";
-   actualizarAvisoProveedor();
-  }
   const r=await api("lista?sesion="+encodeURIComponent(sesion));
-  renderLista(r.documentos);
-  if(!r.documentos.length){
-   estado("Carga un PDF real para comenzar; también puedes probar uno de los ejemplos opcionales.");
+  documentosCargados=r.documentos;
+  actualizarSelector();
+  if(documentosCargados.length){
+   const preferido=sessionStorage.getItem(idActivo);
+   const existe=documentosCargados.some(d=>d.nombre===preferido);
+   activarDocumento(existe?preferido:documentosCargados[documentosCargados.length-1].nombre);
   }else{
-   activarDocumento(r.documentos[r.documentos.length-1].nombre);
+   borrarVista("Carga un documento desde Inicio.");
+   estado("No hay documentos en esta sesión.");
   }
- }catch(e){estado("No se pudo conectar con la API: "+e.message);}
+  const conf=await api("configuracion");
+  const opt=$("proveedor").querySelector('option[value="gemini"]');
+  opt.disabled=!conf.gemini_disponible;
+  $("probarGemini").hidden=!conf.gemini_disponible;
+  actualizarAviso();
+  await comprobarLocal();
+ }catch(error){estado("Error: "+error.message);}
 })();
 </script>
 </body>
