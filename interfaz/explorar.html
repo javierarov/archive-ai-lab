@@ -107,8 +107,10 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
       <div class="actions">
         <button id="enviar" class="primary">Consultar documento</button>
         <label class="mode"><input type="checkbox" id="gemini"/> Responder con Gemini</label>
+        <button type="button" id="probarGemini" class="chip">Probar conexión de IA</button>
       </div>
-      <p id="notaModo" class="note">Consultando disponibilidad de Gemini. El OCR se realiza localmente; si activas Gemini, se envían los fragmentos recuperados al proveedor externo. Usa únicamente documentos no sensibles.</p>
+      <p id="notaModo" class="note">Comprobando si hay una clave de Gemini configurada. El OCR se ejecuta localmente. Activa Gemini solo para documentos públicos o previamente anonimizados, ya que envía fragmentos al proveedor.</p>
+      <p id="estadoGemini" class="note" role="status">Puedes probar la conexión sin transmitir ningún documento.</p>
       <div id="status" role="status"></div>
       <section id="resultado" class="result" aria-live="polite">
         <h3>Respuesta</h3>
@@ -273,6 +275,17 @@ $("archivo").addEventListener("change",async(e)=>{
  }catch(e){estado("Error: "+e.message);}
  e.target.value="";
 });
+$("probarGemini").addEventListener("click",async()=>{
+ const boton=$("probarGemini");
+ boton.disabled=true;
+ $("estadoGemini").textContent="Comprobando conexión con Gemini mediante una pregunta de prueba, sin enviar documentos...";
+ try{
+  const r=await api("probar-ia",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  $("estadoGemini").textContent=r.mensaje+" Modelo: "+r.modelo+". Puedes activar la casilla para consultar un PDF público.";
+ }catch(e){
+  $("estadoGemini").textContent="Fallo de conexión: "+e.message;
+ }finally{boton.disabled=false;}
+});
 $("enviar").addEventListener("click",async()=>{
  const pregunta=$("pregunta").value.trim();
  if(!documentoActivo){estado("Selecciona un documento antes de preguntar.");return;}
@@ -310,10 +323,13 @@ $("enviar").addEventListener("click",async()=>{
  try{
   const config=await api("configuracion");
   $("gemini").disabled=!config.gemini_disponible;
-  $("gemini").checked=Boolean(config.gemini_disponible);
+  $("gemini").checked=false;
+  $("probarGemini").disabled=!config.gemini_disponible;
   $("notaModo").textContent=config.gemini_disponible
-   ? "Gemini disponible y activado. El OCR se realiza localmente; solo al consultar con Gemini se envían los fragmentos recuperados a su proveedor. Usa documentos no sensibles."
-   : "Gemini no está configurado. Agrega GEMINI_API_KEY a .env y reconstruye Docker para habilitar respuestas con IA. Mientras tanto, puedes consultar extractos reales; el OCR local sí está disponible.";
+   ? "Se detectó una clave de Gemini, pero la conexión aún no ha sido verificada. Usa «Probar conexión de IA» antes de consultar. El OCR es local. Activa Gemini solo para PDF públicos o anonimizados, porque sus fragmentos se envían al proveedor."
+   : "No hay clave de Gemini configurada. Añade GEMINI_API_KEY al archivo .env y recrea el contenedor. El OCR y la lectura extractiva siguen funcionando localmente.";
+  $("estadoGemini").textContent=config.gemini_disponible
+   ? "Prueba de conexión disponible (no envía archivos)." : "Conexión de IA no configurada.";
   const r=await api("lista?sesion="+encodeURIComponent(sesion));
   renderLista(r.documentos);
   if(!r.documentos.length){
