@@ -14,6 +14,7 @@ from uuid import UUID
 from typing import Any
 
 from servicio.documentos_visuales import VISUALES, texto_ejemplo
+from servicio.diagnostico_ia import clave_configurada, clasificar_error
 
 MAX_ARCHIVO = 10 * 1024 * 1024
 MAX_DOCUMENTOS = 3
@@ -194,17 +195,32 @@ def limpiar(sesion: str) -> None:
     SESIONES.pop(comprobar_sesion(sesion), None)
 
 
+def pregunta_global(pregunta: str) -> bool:
+    normalizada = unicodedata.normalize("NFKD", pregunta.lower())
+    normalizada = "".join(c for c in normalizada if not unicodedata.combining(c))
+    return bool(re.search(r"\b(resum\w*|sintesis|trat\w*|contenido|principal\w*|importante\w*|panorama)\b", normalizada))
+
+
 def buscar(sesion: str, pregunta: str, limite: int = 3, documento: str | None = None) -> list[dict]:
     consulta = palabras(pregunta)
-    consulta_simple = unicodedata.normalize("NFKD", pregunta.lower())
-    consulta_simple = "".join(x for x in consulta_simple if not unicodedata.combining(x))
-    generica = bool(re.search(r"\b(resum\w*|trat\w*|contenido|principal)\b", consulta_simple))
+    generica = pregunta_global(pregunta)
     candidatos = []
     documentos = SESIONES.get(comprobar_sesion(sesion), [])
     if documento is not None:
         documentos = [d for d in documentos if d["nombre"] == documento]
         if not documentos:
             raise ValueError("El documento seleccionado no pertenece a esta sesión.")
+    if generica:
+        fragmentos = [frag for doc in documentos for frag in doc["trozos"]]
+        # Un resumen debe recibir contexto de distintas partes del documento,
+        # no únicamente las tres líneas iniciales del PDF.
+        sustanciales = [frag for frag in fragmentos if len(frag["texto"].strip()) >= 26]
+        disponibles = sustanciales or fragmentos
+        if len(disponibles) > limite:
+            indices = [round(i * (len(disponibles) - 1) / (limite - 1)) for i in range(limite)] if limite > 1 else [0]
+            disponibles = [disponibles[i] for i in dict.fromkeys(indices)]
+        return [{**frag, "numero": i} for i, frag in enumerate(disponibles, 1)]
+
     # Una coincidencia genérica con "duración" no debe justificar
     # una respuesta sobre préstamos usando documentos de talleres.
     temas_especificos = {"prestamo", "garantia", "inscripcion", "devolucion"}
@@ -234,20 +250,22 @@ def preguntar(sesion: str, pregunta: str, usar_gemini: bool = False, documento: 
         raise ValueError("La pregunta debe contener entre 3 y 500 caracteres.")
     if not listar(sesion):
         raise ValueError("Primero carga un documento o elige un ejemplo.")
-    fuentes = buscar(sesion, pregunta, documento=documento)
+    es_global = pregunta_global(pregunta)
+    fuentes = buscar(sesion, pregunta, limite=14 if es_global else 3, documento=documento)
     if not fuentes:
         return {"estado": "sin_contexto_seguro", "respuesta": "No encontré fragmentos relacionados con esa pregunta en el documento seleccionado." if documento else "No encontré fragmentos relacionados con esa pregunta en los documentos cargados.", "fuentes": [], "modo": "extractivo"}
     if usar_gemini:
         return respuesta_gemini(pregunta, fuentes)
-    lineas = ["Estos son los fragmentos más relacionados que encontré (sin IA generativa):"]
+    encabezado = ("No puedo redactar un resumen sin IA generativa. Estos son extractos de distintas partes del documento:"
+                  if es_global else "Estos son los fragmentos más relacionados que encontré (sin IA generativa):")
+    lineas = [encabezado]
     for f in fuentes:
         lineas.append(f"\n«{f['texto']}» [{f['numero']}]")
     return {"estado": "completado", "respuesta": "\n".join(lineas), "fuentes": fuentes, "modo": "extractivo"}
 
 
 def respuesta_gemini(pregunta: str, fuentes: list[dict]) -> dict:
-    clave = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
-    if not clave or clave.lower() in {"tu_clave_aqui", "tu_clave_api", "changeme"}:
+    if not clave_configurada():
         raise RuntimeError("Gemini no está configurado. El modo de fragmentos funciona sin clave.")
     from langchain_google_genai import ChatGoogleGenerativeAI
     from langchain_core.messages import SystemMessage, HumanMessage
@@ -275,7 +293,7 @@ def respuesta_gemini(pregunta: str, fuentes: list[dict]) -> dict:
             HumanMessage(content=f"Pregunta: {pregunta}\n\nContexto documental:\n{contexto}"),
         ])
     except Exception as exc:
-        raise RuntimeError("Gemini no pudo responder. Revisa la clave, el modelo y la conexión.") from exc
+        raise RuntimeError(clasificar_error(exc)) from None
     respuesta = mensaje.content if isinstance(mensaje.content, str) else ""
     referencias = {int(n) for n in re.findall(r"\[(\d+)\]", respuesta)}
     disponibles = {f["numero"] for f in fuentes}
