@@ -253,3 +253,85 @@ def test_reintentos_gemini_tienen_limite():
     with pytest.raises(RuntimeError, match="503"):
         invocar_con_reintentos(consulta, dormir=lambda _: None)
     assert len(llamados) == 3
+
+
+def test_ollama_modelo_instalado_se_detecta_sin_llm(monkeypatch):
+    import json
+    from servicio import ollama_local
+
+    def servidor(_request, timeout):
+        assert timeout == 5
+        return BytesIO(json.dumps({
+            "models": [{"name": "qwen3.5:4b-q4_K_M"}]
+        }).encode())
+
+    monkeypatch.setattr(ollama_local, "urlopen", servidor)
+    estado = ollama_local.modelos_disponibles()
+    assert estado["disponible"] is True
+
+
+def test_consulta_local_redacta_y_cita_solo_el_documento_activo(monkeypatch):
+    import json
+    from servicio import ollama_local
+
+    capturas = []
+
+    def servidor(request, timeout):
+        assert timeout == 165
+        carga = json.loads(request.data.decode("utf-8"))
+        capturas.append(carga)
+        return BytesIO(json.dumps({
+            "message": {"content": json.dumps({
+                "respuesta": "El documento describe un taller de ilustración.",
+                "citas": [1],
+            })}
+        }).encode())
+
+    monkeypatch.setattr(ollama_local, "urlopen", servidor)
+    sesion = str(uuid4())
+    motor.cargar_ejemplo(sesion, "taller_visual")
+    motor.cargar_ejemplo(sesion, "biblioteca_visual")
+    taller = next(d["nombre"] for d in motor.listar(sesion) if "taller" in d["nombre"].lower())
+    resultado = motor.preguntar(
+        sesion, "¿De qué trata este documento?", documento=taller, proveedor="local"
+    )
+    assert resultado["estado"] == "completado"
+    assert resultado["modo"] == "local"
+    assert "[1]" in resultado["respuesta"]
+    assert all(f["titulo"] == taller for f in resultado["fuentes"])
+    assert len(capturas) == 1
+    assert capturas[0]["model"] == "qwen3.5:4b-q4_K_M"
+    assert capturas[0]["stream"] is False
+    assert capturas[0]["think"] is False
+    assert capturas[0]["format"]["required"] == ["respuesta", "citas"]
+    assert "biblioteca comunitaria" not in capturas[0]["messages"][1]["content"].lower()
+
+
+def test_modelo_local_rechaza_citas_inexistentes(monkeypatch):
+    import json
+    from servicio import ollama_local
+
+    def servidor(_request, timeout):
+        return BytesIO(json.dumps({
+            "message": {"content": json.dumps({
+                "respuesta": "Una afirmación no verificada.",
+                "citas": [999],
+            })}
+        }).encode())
+
+    monkeypatch.setattr(ollama_local, "urlopen", servidor)
+    sesion = str(uuid4())
+    motor.cargar_ejemplo(sesion, "biblioteca_visual")
+    nombre = motor.listar(sesion)[0]["nombre"]
+    resultado = motor.preguntar(
+        sesion, "Resume el documento", documento=nombre, proveedor="local"
+    )
+    assert resultado["estado"] == "sin_citas_verificables"
+    assert resultado["fuentes"] == []
+
+
+def test_modelo_local_no_selecciona_todos_los_documentos():
+    sesion = str(uuid4())
+    motor.cargar_ejemplo(sesion, "biblioteca_visual")
+    with pytest.raises(ValueError, match="Selecciona un documento"):
+        motor.preguntar(sesion, "Resume el documento", proveedor="local")
