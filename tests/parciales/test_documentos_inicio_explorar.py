@@ -94,3 +94,30 @@ def test_no_se_consulta_pdf_de_otra_sesion():
     motor.cargar_archivo(uno, "recurso.pdf", pdf_ejemplo("feria_visual"))
     with pytest.raises(ValueError):
         motor.obtener_pdf(dos, "recurso.pdf")
+
+
+def test_explorar_tiene_barra_de_progreso_sin_porcentaje_falso():
+    with TestClient(interfaz_app) as cliente:
+        html = cliente.get("/explorar").text
+    assert 'id="progreso"' in html
+    assert 'role="progressbar"' in html
+    assert 'id="progresoTexto"' in html
+    assert 'boton.textContent="Consultando..."' in html
+    assert '$("progreso").hidden=true' in html
+    assert '$("progreso").hidden=false' in html
+    assert 'aria-valuenow' not in html
+    assert 'id="probarLocal"' not in html
+    assert 'id="probarGemini"' not in html
+    assert 'id="diagnosticoGemini"' not in html
+
+
+def test_vista_clasica_ofrece_preguntas_sugeridas_y_volver():
+    with TestClient(interfaz_app) as cliente:
+        html = cliente.get("/clasico").text
+    assert 'href="/"' in html
+    assert "Volver a Inicio" in html
+    assert 'data-pregunta="¿Qué metadatos identifican un documento?"' in html
+    assert 'data-pregunta="¿Cómo se clasifica un documento de archivo?"' in html
+    assert 'data-pregunta="¿Qué información incluye una ficha descriptiva?"' in html
+    assert 'type="button"' in html
+    assert 'action="/consultar"' in html
