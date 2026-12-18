@@ -102,31 +102,31 @@ permanente ni calidad de respuestas en documentos más extensos.
 
 ## Demostración Skillnest: Qwen local (sin cuota externa)
 
-**Ruta recomendada:** Ollama instalado en Windows con el modelo \`qwen3.5:4b-q4_K_M\`, Docker Desktop y un PDF real no confidencial. La API de Qwen funciona en el propio computador, por lo que ni la consulta ni los fragmentos se envían a Gemini en este modo.
+**Ruta recomendada:** Ollama instalado en Windows con el modelo `qwen3.5:4b-q4_K_M`, Docker Desktop y un PDF real no confidencial. La API de Qwen funciona en el propio computador, por lo que ni la consulta ni los fragmentos se envían a Gemini en este modo.
 
 Desde PowerShell, comprueba Ollama:
 
-\`\`\`powershell
+```powershell
 ollama --version
 ollama list
 Invoke-RestMethod http://localhost:11434/api/tags
-\`\`\`
+```
 
 Actualiza el proyecto y reconstruye:
 
-\`\`\`powershell
+```powershell
 git pull --ff-only origin feature/gate3-preguntale-documentos
 docker compose up -d --build --wait --wait-timeout 180
-\`\`\`
+```
 
-El contenedor API utiliza \`http://host.docker.internal:11434\` (no \`localhost\` interno).
+El contenedor API utiliza `http://host.docker.internal:11434` (no `localhost` interno).
 **Comprobación imprescindible desde Docker:**
 
-\`\`\`powershell
+```powershell
 docker compose exec api python -c "import urllib.request; print(urllib.request.urlopen('http://host.docker.internal:11434/api/tags', timeout=5).status)"
-\`\`\`
+```
 
-Debe imprimir \`200\`. Si se produce un error de conexión, no significa que falte instalar Qwen: Ollama puede estar escuchando únicamente en el loopback del host y Docker puede no alcanzarlo. Revisa la configuración de red de Ollama y el firewall de Windows; no abras el servicio a Internet ni a redes no confiables.
+Debe imprimir `200`. Si se produce un error de conexión, no significa que falte instalar Qwen: Ollama puede estar escuchando únicamente en el loopback del host y Docker puede no alcanzarlo. Revisa la configuración de red de Ollama y el firewall de Windows; no abras el servicio a Internet ni a redes no confiables.
 
 En [http://127.0.0.1:8088/explorar](http://127.0.0.1:8088/explorar) selecciona **Qwen local (Ollama)**, usa **Comprobar Qwen local** y carga un PDF público de hasta 15 páginas/10 MB. Pregunta «¿De qué trata este documento?» o «Resume el documento». Verifica que se muestre **Respuesta de Qwen local con citas**, la página y los fragmentos empleados.
 
