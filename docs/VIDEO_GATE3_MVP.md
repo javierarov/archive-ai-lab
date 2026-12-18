@@ -11,11 +11,11 @@ Mostrar la página `http://127.0.0.1:8088/`. Explicar: «Archive AI Lab es un pr
 **2. Carga real (15–20 s).**  
 Desde Inicio, cargar un PDF público de una o dos páginas. Mostrar la transición automática a Explorar y el mismo archivo en el visor.
 
-**3. Consulta con Qwen (30–35 s).**  
-Mantener seleccionado **Qwen local**. Preguntar «¿De qué trata este documento?» o una pregunta concreta y comprobable del PDF. Mostrar la respuesta, el fragmento citado y la página. **Ensayar antes con el documento y la pregunta seleccionados**; si no se obtuvo respuesta verificable, no presentar una simulación como IA real.
+**3. Consulta con Gemini o Qwen (30–35 s).**  
+Sobre una **infografía pública de SERNATUR**, se observó una respuesta real de Gemini con citas. Para grabar, selecciona **Gemini** y pregunta «¿De qué trata este documento?», siempre que esa prueba funcione nuevamente. Mostrar la barra animada de consulta, la respuesta y sus fuentes. Si Gemini falla por red o latencia, usar **Qwen local** con una pregunta previamente verificada. **Nunca presentar una simulación como respuesta real de IA.**
 
 **4. Arquitectura y límites (15–20 s).**  
-Explicar brevemente: interfaz web, FastAPI, Docker, extracción PDF/OCR local y Qwen3.5 mediante Ollama. Reconocer: «La aplicación funciona como MVP; la recuperación y el modelo todavía pueden equivocarse y Gemini no está validado en este flujo».
+Explicar brevemente: interfaz web, FastAPI, Docker, extracción PDF/OCR local y Qwen3.5 mediante Ollama. Reconocer brevemente: «Es un MVP; se validó una consulta real de Gemini, aunque las respuestas, citas y tiempos todavía deben revisarse».
 
 **5. Cierre (5–10 s).**  
 Mostrar el repositorio GitHub y resumir: «El prototipo permite pasar del documento a una consulta con IA y revisar las fuentes que sustentan la respuesta».
@@ -27,7 +27,8 @@ Mostrar el repositorio GitHub y resumir: «El prototipo permite pasar del docume
 - Ensayar una pregunta con una respuesta correcta y citas presentes.
 - Comprobar que la página mostrada en el visor coincida con la evidencia.
 - Evitar desplegar claves, rutas con datos personales o ventanas de trabajo ajenas al video.
-- Mantener claridad sobre los modos: **Qwen local** genera, **Sin IA** solo muestra extractos, **Gemini** puede fallar.
+- Mantener claridad sobre los modos: **Qwen local** genera, **Sin IA** solo muestra extractos, **Gemini** genera con proveedor externo.
+- La barra de consulta es **indeterminada**, no un porcentaje real de inferencia. No afirmar que representa el avance exacto de un modelo.
 
 ## Entrega
 
