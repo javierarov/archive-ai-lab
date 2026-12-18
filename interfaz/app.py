@@ -35,11 +35,30 @@ button{{margin-top:16px;background:#ad92ff;color:#111624;padding:12px 23px;borde
 .resultado{{margin-top:28px;padding:18px;background:#101827;border-radius:12px;border:1px solid #475477}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.91rem;line-height:1.6}}
 .error{{color:#ffbdaf}}small{{color:#aab4c9;display:block;margin-top:19px}}
-</style></head><body><main><h1>Archive AI Lab</h1>
+.volver{{display:inline-block;margin:0 0 20px;padding:9px 13px;border-radius:10px;background:#293650;color:#d8cdfc;border:1px solid #58658c;text-decoration:none;font-size:.85rem}}
+.volver:hover{{background:#3c4b70}}
+.sugerencias{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}}
+.sugerencias button{{margin:0;padding:8px 11px;font-size:.79rem;background:#293650;color:#e7e3ff;border:1px solid #536489;border-radius:20px;font-weight:500}}
+.sugerencias button:hover{{background:#3d4b72}}
+</style></head><body><main><a class="volver" href="/">← Volver a Inicio</a><h1>Archive AI Lab</h1>
 <p class="lema">Consulta archivística con trazabilidad, fuentes y control de contexto.</p>
 <form method="post" action="/consultar"><label for="pregunta">Pregunta documental</label>
 <textarea id="pregunta" name="pregunta" minlength="3" maxlength="500" required>{pregunta}</textarea>
+<div class="sugerencias" aria-label="Preguntas sugeridas">
+<button type="button" data-pregunta="¿Qué metadatos identifican un documento?">Metadatos documentales</button>
+<button type="button" data-pregunta="¿Cómo se clasifica un documento de archivo?">Clasificación documental</button>
+<button type="button" data-pregunta="¿Qué información incluye una ficha descriptiva?">Ficha descriptiva</button>
+</div>
 <button type="submit">Consultar el archivo</button></form>{mensaje}{fragmento}
+<script>
+document.querySelectorAll('[data-pregunta]').forEach((boton) => {{
+ boton.addEventListener('click', () => {{
+  const campo=document.getElementById('pregunta');
+  campo.value=boton.dataset.pregunta;
+  campo.focus();
+ }});
+}});
+</script>
 <small>Laboratorio educativo. En modo demo, los documentos y respuestas son simulados.</small>
 </main></body></html>"""
 
