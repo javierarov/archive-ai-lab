@@ -246,16 +246,26 @@ def buscar(sesion: str, pregunta: str, limite: int = 3, documento: str | None = 
     return salida
 
 
-def preguntar(sesion: str, pregunta: str, usar_gemini: bool = False, documento: str | None = None) -> dict:
+def preguntar(sesion: str, pregunta: str, usar_gemini: bool = False, documento: str | None = None, proveedor: str | None = None) -> dict:
     if not isinstance(pregunta, str) or not 3 <= len(pregunta.strip()) <= 500:
         raise ValueError("La pregunta debe contener entre 3 y 500 caracteres.")
     if not listar(sesion):
         raise ValueError("Primero carga un documento o elige un ejemplo.")
+    # Mantener compatibilidad con clientes anteriores que usan usar_gemini.
+    if proveedor is None:
+        proveedor = "gemini" if usar_gemini else "extractivo"
+    if proveedor not in {"local", "gemini", "extractivo"}:
+        raise ValueError("Proveedor de IA no válido.")
+    if proveedor == "local" and documento is None:
+        raise ValueError("Selecciona un documento para utilizar IA local.")
     es_global = pregunta_global(pregunta)
     fuentes = buscar(sesion, pregunta, limite=14 if es_global else 3, documento=documento)
     if not fuentes:
         return {"estado": "sin_contexto_seguro", "respuesta": "No encontré fragmentos relacionados con esa pregunta en el documento seleccionado." if documento else "No encontré fragmentos relacionados con esa pregunta en los documentos cargados.", "fuentes": [], "modo": "extractivo"}
-    if usar_gemini:
+    if proveedor == "local":
+        from servicio.ollama_local import invocar_chat
+        return invocar_chat(pregunta, fuentes)
+    if proveedor == "gemini":
         return respuesta_gemini(pregunta, fuentes)
     encabezado = ("No puedo redactar un resumen sin IA generativa. Estos son extractos de distintas partes del documento:"
                   if es_global else "Estos son los fragmentos más relacionados que encontré (sin IA generativa):")
