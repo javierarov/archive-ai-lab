@@ -54,10 +54,9 @@ def probar_conexion() -> dict:
     """Petición mínima sin datos del usuario para comprobar acceso real."""
     if not clave_configurada():
         raise RuntimeError("Gemini no está configurado. Agrega GEMINI_API_KEY en .env.")
-    from langchain_google_genai import ChatGoogleGenerativeAI
-
     modelo = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     try:
+        from langchain_google_genai import ChatGoogleGenerativeAI
         llm = ChatGoogleGenerativeAI(model=modelo, temperature=0, max_retries=0)
         resultado = llm.invoke("Responde solo OK.")
         if not str(resultado.content).strip():
