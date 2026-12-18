@@ -28,14 +28,14 @@ def modelos_disponibles() -> dict:
     except (URLError, TimeoutError, ValueError, OSError):
         return {
             "disponible": False, "modelo": modelo,
-            "mensaje": "Ollama no responde desde Docker. Comprueba la conexión con host.docker.internal:11434.",
+            "mensaje": "Ollama no responde. Verifica que esté abierto y que OLLAMA_URL sea correcto.",
         }
     instalados = [m.get("name", "") for m in datos.get("models", [])]
     instalado = modelo in instalados
     return {
         "disponible": instalado, "modelo": modelo,
         "mensaje": (
-            "El modelo local está instalado y accesible desde Docker."
+            "El modelo local está instalado y accesible."
             if instalado else
             "Ollama responde, pero el modelo indicado no aparece instalado."
         ),
@@ -96,8 +96,8 @@ def invocar_chat(pregunta: str, fuentes: list[dict]) -> dict:
         raise RuntimeError(f"Ollama devolvió HTTP {exc.code}.") from None
     except (URLError, TimeoutError, OSError):
         raise RuntimeError(
-            "Archive AI Lab no puede contactar Ollama desde Docker. "
-            "Verifica la conexión desde el contenedor y que Ollama esté ejecutándose."
+            "Archive AI Lab no puede contactar Ollama. "
+            "Verifica que Ollama esté ejecutándose y OLLAMA_URL sea correcto."
         ) from None
     except (ValueError, TypeError):
         raise RuntimeError("Ollama devolvió una respuesta no válida.") from None
