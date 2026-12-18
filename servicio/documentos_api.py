@@ -76,6 +76,20 @@ def ejemplo(datos: Ejemplo):
         return error_mvp(exc)
 
 
+@router.get("/archivo-pdf")
+def archivo_pdf(sesion: str, nombre: str):
+    """Obtiene el PDF de la sesión en memoria. Sin persistir archivos."""
+    try:
+        contenido = motor.obtener_pdf(sesion, nombre)
+        return Response(content=contenido, media_type="application/pdf", headers={
+            "Content-Disposition": 'inline; filename="documento.pdf"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        })
+    except ValueError as exc:
+        return error_mvp(exc)
+
+
 @router.post("/archivo")
 async def archivo(request: Request):
     try:
