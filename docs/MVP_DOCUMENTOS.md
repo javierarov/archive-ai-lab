@@ -2,20 +2,19 @@
 
 Esta versión añade una tarea comprensible para cualquier persona: **consultar documentos cotidianos**. Mantiene el nombre Archive AI Lab y no sustituye ni altera el endpoint histórico `POST /consultar`, que sigue siendo parte de la evidencia del Gate 3.
 
-## Cómo probar con un documento real (prioridad actual)
+## Recorrido definitivo para Skillnest
 
-1. Actualiza la rama `feature/gate3-preguntale-documentos`.
-2. Si quieres respuestas redactadas por IA, crea un archivo local `.env` en la raíz con `GEMINI_API_KEY=<tu clave>`. Nunca compartas la clave ni la subas a Git.
-3. Ejecuta `docker compose up -d --build --wait --wait-timeout 120`.
-4. Abre **http://127.0.0.1:8088/explorar** y carga un PDF propio no sensible (digital o escaneado).
-5. Si el PDF tiene páginas sin texto suficiente, Tesseract procesa esas páginas por OCR local y muestra el número de páginas recuperadas.
-6. Selecciona el documento cargado. Si existe una clave de Gemini, primero usa **«Probar conexión de IA»**: envía una pregunta neutra al servicio sin transmitir archivos. El diagnóstico devuelve un código de error orientativo sin mostrar credenciales ni texto de documentos.
-7. Para consultar un PDF público o anonimizado, activa manualmente **«Responder con Gemini»**, desmarcado por defecto. Coteja citas y páginas con el visor.
-8. Pregunta por un dato que no figure en el documento: la aplicación debe abstenerse y no reutilizar otro documento de la sesión. Si no activas Gemini, las preguntas globales devuelven **extractos distribuidos**, no un resumen redactado.
+1. Actualiza la rama `feature/gate3-preguntale-documentos` y ejecuta `docker compose up -d --build --wait --wait-timeout 180`.
+2. Abre **http://127.0.0.1:8088/**. Esta es la pantalla principal: carga un archivo PDF propio o elige uno de los ejemplos.
+3. Al finalizar la carga, la interfaz cambia automáticamente a **/explorar** y muestra ese mismo documento en el visor. Se conserva temporalmente en la memoria del backend para permitir la navegación; la sesión se identifica por un UUID guardado en `sessionStorage` y **no equivale a autenticación**.
+4. Selecciona **Qwen local** (Ollama) y pregunta «¿De qué trata este documento?». En PDF breves, el motor recibe todos los fragmentos disponibles, incluso cuando la pregunta no coincide literalmente con sus términos.
+5. Revisa que el modelo haya respondido, que exista al menos una fuente numerada y que el fragmento corresponda a la página indicada. Haz clic en una fuente para desplazarte a esa página del PDF.
+6. Para cargar un segundo documento, pulsa **Inicio** o **Cambiar o cargar PDF**. Puedes consultar documentos ya presentes en la sesión.
+7. La interfaz clásica del curso sigue en **/clasico**; el endpoint `POST /consultar` se mantiene.
 
-Los tres casos ficticios siguen disponibles como referencia secundaria; **ya no se cargan automáticamente**. PDF externos: **hasta 10 MB, máximo 15 páginas**. Tesseract requiere tiempo adicional al procesar imágenes; la primera construcción de Docker descarga paquetes del sistema.
+**Demo:** priorizar un documento público, verificable, de preferencia de una o dos páginas. Los tres ejemplos actuales son ficticios y provisionales hasta recibir los PDF definitivos de la demostración.
 
-**Importante**: el modo `ARCHIVE_AI_MODO=demo` de la API histórica `/consultar` es independiente de la pantalla `/explorar`. Allí, «Responder con Gemini» realiza una invocación real si está configurada la clave. La extracción OCR es local, pero los fragmentos se transmiten a Gemini al preguntar con esa opción habilitada.
+PDF admitidos: 10 MB y hasta 15 páginas. Tesseract OCR se ejecuta localmente en páginas sin texto suficiente. Ollama se ejecuta en Windows y el contenedor accede a `http://host.docker.internal:11434`. Gemini es alternativo y puede enviar texto al proveedor: usar únicamente documentos públicos o anonimizados.
 
 ## Tres documentos visuales verificables
 
@@ -33,10 +32,11 @@ Los PDF de ejemplo son **PDF vectoriales con texto real**, no escaneos; se gener
 
 Se pueden probar PDF externos tanto digitales como escaneados. El visor muestra el PDF original, pero la capa de texto de OCR se conserva para las consultas, no se incrusta en el archivo visualizado.
 
-## Dos modos, sin confundirlos
+## Tres modos de consulta
 
 - **Extractivo, sin clave**: compara palabras y temas de la pregunta con párrafos de los documentos; muestra citas textuales ordenadas por pertinencia. No utiliza Gemini, embeddings ni generación de texto. No intenta disfrazarse de IA.
-- **Gemini, activado cuando está configurado**: envía la pregunta y los fragmentos seleccionados a Gemini; devuelve una respuesta redactada con citas que se validan, con controles limitados sobre años y porcentajes. Requiere `GEMINI_API_KEY` válida y conectividad. **No se ha validado aún con una cuenta real.** Los documentos enviados pueden salir del equipo: usar solo material público o ficticio.
+- **Qwen local (Ollama)**: genera respuestas con evidencia del documento seleccionado sin conexión a Gemini. Para documentos breves utiliza el texto completo; para documentos extensos selecciona fragmentos y puede perder información. Las citas requieren revisión humana.
+- **Gemini, opcional si está configurado**: envía la pregunta y los fragmentos seleccionados a Gemini; devuelve una respuesta redactada con citas que se validan, con controles limitados sobre años y porcentajes. Requiere `GEMINI_API_KEY` válida y conectividad. **No se ha validado aún con una cuenta real.** Los documentos enviados pueden salir del equipo: usar solo material público o ficticio.
 
 La recuperación de esta función nueva es **léxica y local**, no usa ChromaDB. El flujo anterior ChromaDB + Gemini de las unidades del curso permanece separado.
 
@@ -44,7 +44,7 @@ La recuperación de esta función nueva es **léxica y local**, no usa ChromaDB.
 
 - Máximo tres documentos por sesión y **10 MB por archivo**.
 - PDF de hasta quince páginas. Páginas sin texto suficiente pasan por OCR local (Tesseract español/inglés). Los resultados pueden degradarse por baja resolución, escritura manuscrita o mala calidad de imagen.
-- Los archivos quedan temporalmente **en memoria de la API** y desaparecen al reiniciar el contenedor. No son persistidos en Git, disco ni índice ChromaDB.
+- Los archivos y, para PDF propios, sus bytes originales quedan temporalmente **en memoria de la API**. Desaparecen al limpiar la sesión o reiniciar el contenedor. No son persistidos en Git, disco ni índice ChromaDB.
 - La sesión es un identificador aleatorio que guarda el navegador en `sessionStorage`. No es autenticación.
 - La aplicación es un laboratorio local, no cuenta con control de acceso institucional y no debe exponerse públicamente ni recibir información confidencial.
 - Una respuesta extractiva contiene fragmentos relevantes, no una interpretación garantizada de la pregunta. La coincidencia de palabras puede perder sinónimos o relaciones semánticas y producir falsos positivos.
@@ -73,7 +73,8 @@ No se deben reutilizar resultados históricos de la rama principal como si hubie
 - `GET /documentos/lista?sesion=<UUID>`: lista documentos de una sesión.
 - `POST /documentos/ejemplo`: JSON `{"sesion":"<UUID>","ejemplo":"taller"}` (también `garantia` y `biblioteca`).
 - `POST /documentos/archivo?sesion=<UUID>&nombre=archivo.pdf`: cuerpo binario PDF, TXT o MD.
-- `POST /documentos/preguntar`: JSON `{"sesion":"<UUID>","documento":"nombre exacto del documento activo","pregunta":"¿Cuánto cuesta?","usar_gemini":true}`.
+- `POST /documentos/preguntar`: JSON `{"sesion":"<UUID>","documento":"nombre exacto del documento activo","pregunta":"¿Cuánto cuesta?","proveedor":"local"}`.
+- `GET /documentos/archivo-pdf?sesion=<UUID>&nombre=archivo.pdf`: devuelve el PDF original de esa sesión para el visor web.
 - `GET /documentos/configuracion`: informa si Gemini está disponible (sin exponer credenciales) y si OCR local está habilitado.
 
 La interfaz sirve de proxy a estos endpoints y evita configuraciones de CORS para el usuario local.
