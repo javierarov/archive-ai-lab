@@ -205,3 +205,51 @@ def test_consulta_global_no_incluye_otro_documento():
     resultado = motor.preguntar(sesion, "Resume el documento", documento="Documento B")
     assert resultado["fuentes"]
     assert all(f["titulo"] == "Documento B" for f in resultado["fuentes"])
+
+
+def test_reintentos_gemini_503_y_recuperacion():
+    from servicio.diagnostico_ia import invocar_con_reintentos
+
+    llamados = []
+    esperas = []
+
+    def consulta():
+        llamados.append("intento")
+        if len(llamados) < 3:
+            raise RuntimeError("503 UNAVAILABLE")
+        return "respuesta correcta"
+
+    resultado = invocar_con_reintentos(consulta, dormir=esperas.append)
+    assert resultado == "respuesta correcta"
+    assert len(llamados) == 3
+    assert len(esperas) == 2
+    assert 1 <= esperas[0] <= 1.3
+    assert 2 <= esperas[1] <= 2.3
+
+
+def test_gemini_no_reintenta_autenticacion_ni_cuota():
+    from servicio.diagnostico_ia import invocar_con_reintentos
+
+    for codigo in (401, 403, 404, 429):
+        llamados = []
+        def consulta():
+            llamados.append(1)
+            raise RuntimeError(f"{codigo} fallo no recuperable")
+        with pytest.raises(RuntimeError):
+            invocar_con_reintentos(
+                consulta, dormir=lambda segundos: pytest.fail("No debe esperar")
+            )
+        assert len(llamados) == 1
+
+
+def test_reintentos_gemini_tienen_limite():
+    from servicio.diagnostico_ia import invocar_con_reintentos
+
+    llamados = []
+    def consulta():
+        llamados.append(1)
+        raise RuntimeError("503 UNAVAILABLE")
+
+    with pytest.raises(RuntimeError, match="503"):
+        invocar_con_reintentos(consulta, dormir=lambda _: None)
+    assert len(llamados) == 3
