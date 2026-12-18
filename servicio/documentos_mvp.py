@@ -14,7 +14,7 @@ from uuid import UUID
 from typing import Any
 
 from servicio.documentos_visuales import VISUALES, texto_ejemplo
-from servicio.diagnostico_ia import clave_configurada, clasificar_error
+from servicio.diagnostico_ia import clave_configurada, clasificar_error, invocar_con_reintentos
 
 MAX_ARCHIVO = 10 * 1024 * 1024
 MAX_DOCUMENTOS = 3
@@ -289,10 +289,11 @@ def respuesta_gemini(pregunta: str, fuentes: list[dict]) -> dict:
             temperature=0,
             max_retries=0,
         )
-        mensaje = llm.invoke([
+        mensajes = [
             SystemMessage(content=instrucciones),
             HumanMessage(content=f"Pregunta: {pregunta}\n\nContexto documental:\n{contexto}"),
-        ])
+        ]
+        mensaje = invocar_con_reintentos(lambda: llm.invoke(mensajes))
     except Exception as exc:
         raise RuntimeError(clasificar_error(exc)) from None
     respuesta = mensaje.content if isinstance(mensaje.content, str) else ""
