@@ -2,6 +2,12 @@
 
 **Laboratorio educativo de consulta documental asistida por IA**, con FastAPI, recuperación RAG, referencias verificables, filtros de contexto y una interfaz web. Desarrollado para la Especialización en IA Avanzada para Roles Emergentes de Skillnest y Accenture.
 
+## Edición para Windows sin Docker
+
+**Para grabar el video en el computador de escritorio, sin Chrome Remote Desktop:** ejecuta `Iniciar_Archive_AI_Local.cmd` después de descargar esta rama. El lanzador crea un entorno Python ligero, inicia la API y la interfaz en localhost, y abre Chrome.
+
+**[Guía completa: instalación local sin Docker](docs/ARCHIVE_AI_LOCAL_WINDOWS.md)**. Qwen requiere Ollama en ese mismo PC; Gemini requiere configurar una clave en un `.env` privado. Los PDF con texto seleccionable funcionan sin instalar Tesseract.
+
 ## Gate 3 · Entrega Skillnest
 
 **[Ver ficha de entrega, ejecución, evidencia y limitaciones](ENTREGA_GATE3_SKILLNEST.md)**
