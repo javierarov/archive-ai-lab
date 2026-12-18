@@ -25,6 +25,20 @@ La consulta local está diseñada para una presentación funcional en Skillnest.
 
 **Guía técnica:** [MVP_DOCUMENTOS](docs/MVP_DOCUMENTOS.md).
 
+## Diagnóstico de Gemini desde Docker (sin exponer la clave)
+
+En **Explorar**, pulsa **Diagnosticar Gemini**. El diagnóstico revisa si el contenedor recibió la clave y el modelo desde `.env`, y realiza una solicitud HTTPS para consultar modelos en Google. **No envía PDF, preguntas ni claves a la interfaz**. Muestra estados como `conectada`, `autenticacion_rechazada`, `fallo_tls`, `fallo_proxy`, `conexion_agotada` o `fallo_red`.
+
+Para verificar variables sin imprimir secretos:
+
+```powershell
+docker compose exec api python -c "import os; print('GEMINI_API_KEY:', 'CONFIGURADA' if os.getenv('GEMINI_API_KEY') else 'AUSENTE'); print('MODELO:', os.getenv('GEMINI_MODEL', 'no definido'))"
+```
+
+El `.env` debe estar en la misma carpeta que `compose.yaml`. Después de editarlo, ejecutar `docker compose up -d --force-recreate`. **No compartas `docker compose config` sin redactar**, ya que puede revelar la clave. Una respuesta HTTPS 200 en la lista de modelos acredita conectividad y autenticación, no garantiza que una generación posterior funcione.
+
+La nueva conexión Gemini usa `requests` (almacén de certificados de `certifi`) en lugar del cliente HTTP estándar de Python; esto puede resolver diferencias de TLS/proxy pero todavía exige una prueba real desde tu equipo. El flujo ya envía texto extraído (pypdf u OCR local) y no capturas de pantalla; no requiere cambiar a imágenes para diagnosticar errores de red.
+
 ## Demostración Skillnest: Qwen local (sin cuota externa)
 
 **Ruta recomendada:** Ollama instalado en Windows con el modelo `qwen3.5:4b-q4_K_M`, Docker Desktop y un PDF real no confidencial. La API de Qwen funciona en el propio computador, por lo que ni la consulta ni los fragmentos se envían a Gemini en este modo.
