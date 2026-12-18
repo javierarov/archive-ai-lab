@@ -6,7 +6,7 @@
 
 **¿Tienes un PDF, incluso escaneado, y quieres consultarlo con IA?** Abre **http://127.0.0.1:8088/explorar** después de levantar Docker Compose.
 
-La pantalla prioriza **PDF reales de hasta 10 MB y 15 páginas**, además de TXT/MD. El sistema recupera texto directamente o usa **OCR local Tesseract** en páginas escaneadas, y mantiene el PDF visible junto a las preguntas. Si configuras `GEMINI_API_KEY` en tu `.env` local y reconstruyes Docker, **Gemini queda activado** para responder con citas del documento seleccionado. Sin clave se muestran extractos textuales, no respuestas de IA. Los ejemplos ficticios siguen disponibles, pero no se cargan automáticamente. La calidad real del OCR y de Gemini **requiere comprobación humana**, y los fragmentos usados por Gemini se envían al proveedor. No uses documentos sensibles.
+La pantalla prioriza **PDF reales de hasta 10 MB y 15 páginas**, además de TXT/MD. El sistema recupera texto directamente o usa **OCR local Tesseract** en páginas escaneadas, y mantiene el PDF visible junto a las preguntas. Para la demostración Skillnest se recomienda **Qwen local mediante Ollama** (instalado en Windows); Gemini sigue disponible como opción separada, solo si se configura `GEMINI_API_KEY`. Sin clave se muestran extractos textuales, no respuestas de IA. Los ejemplos ficticios siguen disponibles, pero no se cargan automáticamente. La calidad real del OCR y de Gemini **requiere comprobación humana**, y los fragmentos usados por Gemini se envían al proveedor. No uses documentos sensibles.
 
 Para verificar que la carga funciona con PDF reales, ejecuta `python verificar_pdf_mvp.py` después de iniciar los dos contenedores; comprobará 12 operaciones reales sobre tres PDF generados a partir del mismo contenido. La interfaz permite limpiar la sesión antes de cargar un documento propio. Para OCR, usa la ruta de prueba manual con un escaneo sin información personal.
 
@@ -14,31 +14,31 @@ Esta pantalla nueva es independiente del laboratorio clásico de abajo. **Guía,
 
 ## Demostración Skillnest: Qwen local (sin cuota externa)
 
-**Ruta recomendada:** Ollama instalado en Windows con el modelo \`qwen3.5:4b-q4_K_M\`, Docker Desktop y un PDF real no confidencial. La API de Qwen funciona en el propio computador, por lo que ni la consulta ni los fragmentos se envían a Gemini en este modo.
+**Ruta recomendada:** Ollama instalado en Windows con el modelo `qwen3.5:4b-q4_K_M`, Docker Desktop y un PDF real no confidencial. La API de Qwen funciona en el propio computador, por lo que ni la consulta ni los fragmentos se envían a Gemini en este modo.
 
 Desde PowerShell, comprueba Ollama:
 
-\`\`\`powershell
+```powershell
 ollama --version
 ollama list
 Invoke-RestMethod http://localhost:11434/api/tags
-\`\`\`
+```
 
 Actualiza el proyecto y reconstruye:
 
-\`\`\`powershell
+```powershell
 git pull --ff-only origin feature/gate3-preguntale-documentos
 docker compose up -d --build --wait --wait-timeout 180
-\`\`\`
+```
 
-El contenedor API utiliza \`http://host.docker.internal:11434\` (no \`localhost\` interno).
+El contenedor API utiliza `http://host.docker.internal:11434` (no `localhost` interno).
 **Comprobación imprescindible desde Docker:**
 
-\`\`\`powershell
+```powershell
 docker compose exec api python -c "import urllib.request; print(urllib.request.urlopen('http://host.docker.internal:11434/api/tags', timeout=5).status)"
-\`\`\`
+```
 
-Debe imprimir \`200\`. Si se produce un error de conexión, no significa que falte instalar Qwen: Ollama puede estar escuchando únicamente en el loopback del host y Docker puede no alcanzarlo. Revisa la configuración de red de Ollama y el firewall de Windows; no abras el servicio a Internet ni a redes no confiables.
+Debe imprimir `200`. Si se produce un error de conexión, no significa que falte instalar Qwen: Ollama puede estar escuchando únicamente en el loopback del host y Docker puede no alcanzarlo. Revisa la configuración de red de Ollama y el firewall de Windows; no abras el servicio a Internet ni a redes no confiables.
 
 En [http://127.0.0.1:8088/explorar](http://127.0.0.1:8088/explorar) selecciona **Qwen local (Ollama)**, usa **Comprobar Qwen local** y carga un PDF público de hasta 15 páginas/10 MB. Pregunta «¿De qué trata este documento?» o «Resume el documento». Verifica que se muestre **Respuesta de Qwen local con citas**, la página y los fragmentos empleados.
 
