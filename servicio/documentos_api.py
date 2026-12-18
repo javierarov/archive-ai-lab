@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from servicio import documentos_mvp as motor
+from servicio.diagnostico_ia import clave_configurada, probar_conexion
 from servicio.documentos_visuales import pdf_ejemplo, VISUALES
 
 router = APIRouter(prefix="/documentos", tags=["Pregúntale a tus documentos"])
@@ -38,10 +39,16 @@ def error_mvp(exc: Exception):
 @router.get("/configuracion")
 def configuracion():
     """Solo comunica disponibilidad; nunca devuelve claves."""
-    clave = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
-    return {"gemini_disponible": bool(clave) and clave.lower() not in {
-        "tu_clave_aqui", "tu_clave_api", "changeme"
-    }, "ocr_local": True}
+    return {"gemini_disponible": clave_configurada(), "ocr_local": True}
+
+
+@router.post("/probar-ia")
+def probar_ia():
+    """Diagnostica la conexión sin transmitir documentos ni preguntas del usuario."""
+    try:
+        return probar_conexion()
+    except RuntimeError as exc:
+        return error_mvp(exc)
 
 
 @router.get("/lista")
