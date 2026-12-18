@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Inicio | Archive AI Lab</title>
+<style>
+:root{font-family:Inter,Segoe UI,system-ui,sans-serif;color:#edf0fd;background:#0e1424;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 9% 0%,#29264b 0,transparent 47%),#0e1424}
+header{border-bottom:1px solid #34415b;background:#101727ef;padding:18px clamp(20px,5vw,78px);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:850;letter-spacing:.045em;font-size:17px}.brand span{color:#b2a2ff}
+nav{display:flex;gap:22px;align-items:center}nav a{color:#c5cfe5;text-decoration:none;font-size:13px}
+main{width:min(1060px,94vw);margin:clamp(36px,7vh,80px) auto 70px}
+.eyebrow{display:inline-block;border:1px solid #6559a0;background:#332a50;color:#ded6ff;border-radius:18px;padding:7px 12px;font-size:12px}
+h1{font-size:clamp(33px,5vw,55px);letter-spacing:-.045em;line-height:1.08;margin:18px 0 12px}
+.intro{color:#b4c2db;font-size:17px;margin:0 0 33px}
+main section{background:#172034;border:1px solid #354361;border-radius:20px;padding:24px;box-shadow:0 20px 45px #05081730}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+h2{font-size:17px;margin:0 0 18px}
+.upload{min-height:208px;border:1px dashed #8778b8;border-radius:15px;background:#1c2944;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;cursor:pointer;padding:20px}
+.upload:focus-within,.upload:hover{border-color:#b8a7ff;background:#253253}
+.upload input{position:absolute;width:1px;height:1px;opacity:0}
+.upload strong{font-size:17px}.upload small{color:#a8b8d5;font-size:12px}
+.icon{border:1px solid #8c79d3;color:#cbb7ff;border-radius:12px;width:46px;height:46px;display:grid;place-items:center;font-size:25px}
+.examples{display:grid;gap:10px}
+button{font:inherit;cursor:pointer;border:1px solid #536383;border-radius:11px;background:#293755;color:#f0efff;padding:12px 14px}
+button:hover{background:#3b4a72}button:disabled{opacity:.55;cursor:wait}
+.example{text-align:left;display:flex;align-items:center;gap:13px;min-height:54px;font-size:14px}
+.example span{font-size:19px}.example strong{font-size:14px}
+.subheading{font-weight:600;color:#a9b7d3;font-size:12px;margin:10px 0 10px}
+.sessions{margin-top:18px}
+.sessions h2{margin-bottom:12px}
+.docrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #34435e}
+.docrow:last-child{border-bottom:0}
+.docrow span{min-width:0;overflow-wrap:anywhere;font-size:13px;color:#c5def6}
+.docrow button{font-size:12px;padding:8px 12px;white-space:nowrap}
+.secondary{font-size:12px;padding:8px 11px;background:#222d46}
+.actions{display:flex;justify-content:flex-end;margin-top:12px}
+#status{min-height:24px;font-size:13px;color:#c6b5ff;margin-top:18px}
+footer{color:#8da0bc;font-size:12px;margin-top:20px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}main{margin-top:30px}main section{padding:18px}h1{font-size:35px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">ARCHIVE <span>AI LAB</span></div>
+ <nav><a href="/explorar">Explorar</a><a href="/clasico">Consulta clásica</a></nav>
+</header>
+<main>
+ <div class="eyebrow">Archivo documental · IA local</div>
+ <h1>Explora tus documentos</h1>
+ <p class="intro">Carga un archivo y consulta su contenido con inteligencia artificial.</p>
+ <div class="layout">
+  <section>
+   <h2>Cargar documento</h2>
+   <label class="upload" for="archivo">
+    <span class="icon" aria-hidden="true">↑</span>
+    <strong>Seleccionar archivo</strong>
+    <small>PDF, TXT o MD · Máximo 10 MB · PDF hasta 15 páginas</small>
+    <input id="archivo" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain"/>
+   </label>
+  </section>
+  <section>
+   <h2>Documentos de ejemplo</h2>
+   <div class="examples">
+    <button class="example" data-ejemplo="taller_visual" type="button"><span aria-hidden="true">🎨</span><strong>Bases de un taller creativo</strong></button>
+    <button class="example" data-ejemplo="feria_visual" type="button"><span aria-hidden="true">☕</span><strong>Programa de feria barrial</strong></button>
+    <button class="example" data-ejemplo="biblioteca_visual" type="button"><span aria-hidden="true">📚</span><strong>Reglamento de biblioteca comunitaria</strong></button>
+   </div>
+   <p class="subheading">Ejemplos ficticios, reemplazables por los tres PDF definitivos.</p>
+  </section>
+ </div>
+ <section class="sessions" id="contenedorSesion" hidden>
+  <h2>Documentos cargados</h2>
+  <div id="lista"></div>
+  <div class="actions"><button class="secondary" type="button" id="limpiar">Vaciar sesión</button></div>
+ </section>
+ <p id="status" role="status" aria-live="polite"></p>
+ <footer>Sesión temporal en este equipo. No utilices documentos confidenciales en una demostración.</footer>
+</main>
+<script>
+const idClave="archive-ai-lab-docs-session";
+const idActivo="archive-ai-lab-active-doc";
+let sesion=sessionStorage.getItem(idClave);
+if(!sesion){sesion=crypto.randomUUID();sessionStorage.setItem(idClave,sesion);}
+const $=(id)=>document.getElementById(id);
+const estado=(mensaje)=>{$("status").textContent=mensaje;};
+let ocupado=false;
+
+async function api(accion,opciones={}){
+ const r=await fetch("/explorar-api/"+accion,opciones);
+ const datos=await r.json();
+ if(!r.ok)throw new Error(datos.error||"No se pudo completar la operación.");
+ return datos;
+}
+function abrirDocumento(nombre){
+ sessionStorage.setItem(idActivo,nombre);
+ window.location.assign("/explorar");
+}
+function mostrarLista(documentos){
+ $("contenedorSesion").hidden=!documentos.length;
+ $("lista").replaceChildren();
+ for(const doc of documentos){
+  const row=document.createElement("div");
+  row.className="docrow";
+  const titulo=document.createElement("span");
+  titulo.textContent=doc.nombre;
+  const boton=document.createElement("button");
+  boton.type="button";
+  boton.textContent="Explorar";
+  boton.addEventListener("click",()=>abrirDocumento(doc.nombre));
+  row.append(titulo,boton);
+  $("lista").append(row);
+ }
+}
+function bloquear(valor){
+ ocupado=valor;
+ $("archivo").disabled=valor;
+ document.querySelectorAll("[data-ejemplo],#limpiar").forEach(btn=>btn.disabled=valor);
+}
+document.querySelectorAll("[data-ejemplo]").forEach(btn=>btn.addEventListener("click",async()=>{
+ if(ocupado)return;
+ bloquear(true);
+ try{
+  estado("Cargando documento...");
+  const datos=await api("ejemplo",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({sesion,ejemplo:btn.dataset.ejemplo})});
+  abrirDocumento(datos.documento.nombre);
+ }catch(error){estado("Error: "+error.message);}
+ finally{bloquear(false);}
+}));
+$("archivo").addEventListener("change",async(evento)=>{
+ const archivo=evento.target.files[0];
+ if(!archivo||ocupado)return;
+ bloquear(true);
+ try{
+  if(archivo.size>10*1024*1024)throw Error("El archivo supera 10 MB.");
+  estado("Procesando PDF...");
+  const ruta="archivo?sesion="+encodeURIComponent(sesion)+"&nombre="+encodeURIComponent(archivo.name);
+  const datos=await api(ruta,{method:"POST",
+    headers:{"Content-Type":archivo.type||"application/octet-stream"},body:archivo});
+  abrirDocumento(datos.documento.nombre);
+ }catch(error){estado("Error: "+error.message);}
+ finally{bloquear(false);evento.target.value="";}
+});
+$("limpiar").addEventListener("click",async()=>{
+ if(ocupado)return;
+ bloquear(true);
+ try{
+  const resultado=await api("limpiar",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({sesion})});
+  sessionStorage.removeItem(idActivo);
+  mostrarLista(resultado.documentos);
+  estado("Sesión vaciada.");
+ }catch(error){estado("Error: "+error.message);}
+ finally{bloquear(false);}
+});
+(async()=>{
+ try{const r=await api("lista?sesion="+encodeURIComponent(sesion));mostrarLista(r.documentos);}
+ catch(error){estado("Error: "+error.message);}
+})();
+</script>
+</body>
+</html>
