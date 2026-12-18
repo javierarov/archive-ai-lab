@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from servicio import documentos_mvp as motor
 from servicio.diagnostico_ia import clave_configurada, probar_conexion
 from servicio.documentos_visuales import pdf_ejemplo, VISUALES
+from servicio.ollama_local import modelos_disponibles
 
 router = APIRouter(prefix="/documentos", tags=["Pregúntale a tus documentos"])
 
@@ -29,6 +30,7 @@ class Pregunta(BaseModel):
     pregunta: str
     usar_gemini: bool = False
     documento: str | None = None
+    proveedor: str | None = None
 
 
 def error_mvp(exc: Exception):
@@ -40,6 +42,12 @@ def error_mvp(exc: Exception):
 def configuracion():
     """Solo comunica disponibilidad; nunca devuelve claves."""
     return {"gemini_disponible": clave_configurada(), "ocr_local": True}
+
+
+@router.get("/modelo-local")
+def modelo_local():
+    """Consulta Ollama en el ordenador del usuario, sin documentos."""
+    return modelos_disponibles()
 
 
 @router.post("/probar-ia")
@@ -85,7 +93,7 @@ async def archivo(request: Request):
 @router.post("/preguntar")
 def preguntar(datos: Pregunta):
     try:
-        return motor.preguntar(datos.sesion, datos.pregunta, datos.usar_gemini, documento=datos.documento)
+        return motor.preguntar(datos.sesion, datos.pregunta, datos.usar_gemini, documento=datos.documento, proveedor=datos.proveedor)
     except (ValueError, RuntimeError) as exc:
         return error_mvp(exc)
 
