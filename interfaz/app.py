@@ -133,6 +133,24 @@ async def explorar_proxy(accion: str, request: Request):
         )
 
 
+@app.get("/explorar-documento-cargado")
+def documento_cargado(sesion: str, nombre: str):
+    """Visor para PDF subidos desde Inicio o Explorar; no guarda en disco."""
+    from urllib.parse import urlencode
+    destino = API_URL + "/documentos/archivo-pdf?" + urlencode({"sesion": sesion, "nombre": nombre})
+    try:
+        with urlopen(destino, timeout=30) as resultado:
+            return Response(
+                content=resultado.read(),
+                media_type="application/pdf",
+                headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+            )
+    except HTTPError:
+        return JSONResponse({"error": "El PDF no está disponible en esta sesión."}, status_code=404)
+    except (URLError, TimeoutError):
+        return JSONResponse({"error": "La API documental no está disponible."}, status_code=503)
+
+
 @app.get("/explorar-documento/{tipo}")
 def explorar_documento(tipo: str):
     """Previsualiza el PDF vectorial generado por la API, sin almacenar datos."""
