@@ -13,7 +13,8 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from servicio import documentos_mvp as motor
-from servicio.diagnostico_ia import clave_configurada, probar_conexion
+from servicio.diagnostico_ia import clave_configurada
+from servicio.gemini_documental import prueba_documental
 from servicio.documentos_visuales import pdf_ejemplo, VISUALES
 from servicio.ollama_local import modelos_disponibles
 
@@ -52,9 +53,9 @@ def modelo_local():
 
 @router.post("/probar-ia")
 def probar_ia():
-    """Diagnostica la conexión sin transmitir documentos ni preguntas del usuario."""
+    """Prueba consulta Gemini con citas usando datos SINTÉTICOS, no PDFs subidos."""
     try:
-        return probar_conexion()
+        return prueba_documental()
     except RuntimeError as exc:
         return error_mvp(exc)
 
