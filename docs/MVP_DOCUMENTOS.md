@@ -86,3 +86,16 @@ La interfaz sirve de proxy a estos endpoints y evita configuraciones de CORS par
 - El OCR se aplica si una página tiene texto extraíble insuficiente (menos de 160 caracteres), incluso si conserva algunos encabezados. El umbral es heurístico y debe validarse con PDF híbridos.
 - Los errores de Gemini se clasifican por código seguro (por ejemplo, 403 permisos, 404 modelo, 429 cuota, 503 servicio). El mensaje de error original nunca se devuelve a la interfaz porque puede incluir información sensible.
 - **Privacidad**: evita usar certificados personales, credenciales, fichas privadas o documentos institucionales restringidos con Gemini. Usa copias anonimizadas para pruebas de IA. «Limpiar sesión» borra los documentos guardados en memoria de ese servicio. Esto no revoca transmisiones previas al proveedor.
+
+
+## Consultas Gemini con reintentos acotados
+
+Las consultas y la prueba neutra de conexión incorporan un máximo de dos reintentos
+automáticos ante HTTP 408, 500, 502, 503 y 504, con espera exponencial y leve
+variación aleatoria. No se reintentan 400, 401, 403, 404 ni 429, para evitar
+repetir solicitudes que requieren configuración o podrían agotar la cuota.
+Si persiste el HTTP 503, se informa como indisponibilidad temporal y no se
+presentan extractos locales como si fueran una respuesta de IA.
+El sistema no almacena prompts ni documentos durante los reintentos.
+Una prueba de conexión exitosa con una frase breve no demuestra disponibilidad
+permanente ni calidad de respuestas en documentos más extensos.
