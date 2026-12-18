@@ -179,3 +179,32 @@ def test_api_probar_gemini_no_usa_documento_de_sesion(monkeypatch):
         respuesta = client.post("/documentos/probar-ia", json={})
     assert respuesta.status_code == 200
     assert respuesta.json() == prueba
+
+
+
+def test_gemini_reducir_contexto_no_envia_todo_el_documento():
+    fuentes = [{
+        "numero": i + 1, "titulo": "Folleto público", "pagina": i // 3 + 1,
+        "texto": f"Sección {i}: características y requisitos del taller. " * 30,
+    } for i in range(15)]
+    seleccion = gm.reducir_contexto("Resume el documento", fuentes)
+    assert 1 <= len(seleccion) <= 4
+    assert sum(len(f["texto"]) for f in seleccion) <= 2200
+    assert all(len(f["texto"]) <= 600 for f in seleccion)
+    assert all(f["numero"] in {f0["numero"] for f0 in fuentes} for f in seleccion)
+    assert seleccion[0]["numero"] == 1
+    assert seleccion[-1]["numero"] == 15
+
+
+def test_gemini_prioriza_fragmento_de_precio_en_texto_extenso():
+    fuentes = [
+        {"numero": 1, "titulo": "Taller", "pagina": 1,
+         "texto": "Antecedentes generales y descripción." * 30},
+        {"numero": 2, "titulo": "Taller", "pagina": 2,
+         "texto": "La inscripción cuesta 15000 pesos. Precio final informado." * 10},
+        {"numero": 3, "titulo": "Taller", "pagina": 3,
+         "texto": "Observaciones complementarias." * 30},
+    ]
+    seleccion = gm.reducir_contexto("¿Cuál es el precio?", fuentes)
+    assert any(f["numero"] == 2 for f in seleccion)
+    assert any("15000" in f["texto"] for f in seleccion)
