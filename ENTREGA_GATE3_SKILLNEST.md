@@ -68,3 +68,19 @@ Documentación relevante:
 - **Video:** pendiente. Se adjuntará o compartirá cuando esté grabado, si la plataforma habilita complementos posteriores a la entrega.
 
 **No se debe interpretar esta entrega como una aplicación lista para producción.** Es un prototipo académico con flujo de punta a punta y limitaciones documentadas.
+
+
+## Corrección Gemini posterior a la entrega del enlace (18 de diciembre de 2026)
+
+Se incorporó `servicio/gemini_documental.py` como motor de consultas Gemini con generación estructurada JSON (`respuesta` y `citas`), comprobación de números de fuentes, controles de años/porcentajes y mensajes de error sin datos privados. Los PDF breves ahora suministran todo el texto disponible también a Gemini. El botón «Probar Gemini» ejercita una consulta con un texto **sintético** y cita, sin utilizar los documentos subidos.
+
+**Estado:** cambio implementado en la rama; **pendiente de ejecutar contra la clave real y evaluar la respuesta en el computador de la autora**. No confundir pruebas simuladas con una validación en producción. La estabilidad histórica de Gemini sigue sin estar acreditada hasta una nueva prueba exitosa.
+
+Para comprobar esta mejora:
+
+```powershell
+& $py -m pytest tests/parciales/test_gemini_documental.py -q
+docker compose up -d --build --force-recreate --wait --wait-timeout 180
+```
+
+Después, en `/explorar`, usar «Probar Gemini» y, si pasa, consultar un PDF público con el proveedor Gemini. Si se logra una respuesta real con citas, ese resultado se puede documentar como evidencia adicional para el video.
