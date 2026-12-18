@@ -8,9 +8,9 @@ from __future__ import annotations
 import json
 import os
 import re
-from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from urllib.request import Request, urlopen
+
+import requests
 
 from servicio.diagnostico_ia import (
     clave_configurada, clasificar_error, invocar_con_reintentos,
@@ -86,31 +86,50 @@ def construir_solicitud(pregunta: str, fuentes: list[dict]) -> dict:
 
 
 def pedir_respuesta(pregunta: str, fuentes: list[dict]) -> tuple[dict, str]:
-    """Devuelve estructura REST y modelo consultado; reintentos solo transitorios."""
+    """Consulta Gemini por HTTPS con el cliente Requests (certifi/proxy).
+
+    No escribe claves, preguntas ni respuestas en logs de excepción.
+    """
     nombre = modelo()
-    solicitud = Request(
-        URL_API + quote(nombre, safe="") + ":generateContent",
-        data=json.dumps(
-            construir_solicitud(pregunta, fuentes), ensure_ascii=False
-        ).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": clave()},
-        method="POST",
-    )
+    url = URL_API + quote(nombre, safe="") + ":generateContent"
+    cuerpo = construir_solicitud(pregunta, fuentes)
+    encabezados = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": clave(),
+    }
 
     def enviar():
-        with urlopen(solicitud, timeout=75) as respuesta:
-            return json.load(respuesta)
+        # Connect/read diferenciados para distinguir red de latencia del modelo.
+        r = requests.post(url, json=cuerpo, headers=encabezados, timeout=(12, 100))
+        r.raise_for_status()
+        return r.json()
 
     try:
         datos = invocar_con_reintentos(enviar)
-    except HTTPError as exc:
+    except requests.exceptions.HTTPError as exc:
         raise RuntimeError(clasificar_error(exc)) from None
-    except (URLError, TimeoutError, OSError):
+    except requests.exceptions.SSLError:
         raise RuntimeError(
-            "No se pudo conectar con Gemini. Comprueba la conexión a Internet."
+            "Error de certificado HTTPS/TLS al contactar Google desde Docker."
+        ) from None
+    except requests.exceptions.ProxyError:
+        raise RuntimeError(
+            "El proxy de red impide que Docker se conecte a la API Gemini."
+        ) from None
+    except requests.exceptions.ConnectTimeout:
+        raise RuntimeError(
+            "Tiempo de conexión agotado: Docker no logra establecer HTTPS con Google."
+        ) from None
+    except requests.exceptions.ReadTimeout:
+        raise RuntimeError(
+            "Gemini no respondió antes del límite de espera de lectura."
+        ) from None
+    except requests.exceptions.ConnectionError:
+        raise RuntimeError(
+            "Error de red, DNS o conexión cerrada entre Docker y la API Gemini."
         ) from None
     except (TypeError, ValueError):
-        raise RuntimeError("Gemini devolvió una respuesta de red no válida.") from None
+        raise RuntimeError("Gemini devolvió un JSON de red no válido.") from None
     if not isinstance(datos, dict):
         raise RuntimeError("Gemini devolvió una respuesta de red no válida.")
     return datos, nombre
