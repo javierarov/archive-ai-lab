@@ -111,7 +111,7 @@ def _partir(texto: str, pagina: int, titulo: str) -> list[dict]:
     return resultado
 
 
-def agregar(sesion: str, nombre: str, paginas: list[str]) -> dict:
+def agregar(sesion: str, nombre: str, paginas: list[str], pdf_bytes: bytes | None = None) -> dict:
     sesion = comprobar_sesion(sesion)
     nombre = re.sub(r"[\r\n\t<>]", "", str(nombre)).strip()[:100]
     if not nombre or not paginas:
@@ -127,7 +127,7 @@ def agregar(sesion: str, nombre: str, paginas: list[str]) -> dict:
         raise ValueError("La demostración admite hasta tres documentos por sesión.")
     if sum(len(t["texto"]) for t in trozos) > 120000:
         raise ValueError("El documento excede el límite de texto de la demostración.")
-    docs.append({"nombre": nombre, "trozos": trozos})
+    docs.append({"nombre": nombre, "trozos": trozos, "pdf_bytes": pdf_bytes})
     return {"nombre": nombre, "paginas": len(paginas), "fragmentos": len(trozos)}
 
 
@@ -176,7 +176,7 @@ def cargar_archivo(sesion: str, nombre: str, datos: bytes) -> dict:
                 paginas_ocr += 1
     else:
         raise ValueError("Solo se admiten PDF, TXT y MD.")
-    resultado = agregar(sesion, nombre, paginas)
+    resultado = agregar(sesion, nombre, paginas, pdf_bytes=datos if extension == "pdf" else None)
     resultado["paginas_ocr"] = paginas_ocr if extension == "pdf" else 0
     resultado["tipo_lectura"] = (
         "ocr_local" if resultado["paginas_ocr"] else "texto"
@@ -189,6 +189,14 @@ def listar(sesion: str) -> list[dict]:
         {"nombre": d["nombre"], "fragmentos": len(d["trozos"])}
         for d in SESIONES.get(comprobar_sesion(sesion), [])
     ]
+
+
+def obtener_pdf(sesion: str, nombre: str) -> bytes:
+    """PDF original en memoria, limitado a la sesión que lo cargó."""
+    for documento in SESIONES.get(comprobar_sesion(sesion), []):
+        if documento["nombre"] == nombre and documento.get("pdf_bytes"):
+            return documento["pdf_bytes"]
+    raise ValueError("El PDF ya no está disponible. Vuelve a cargarlo desde Inicio.")
 
 
 def limpiar(sesion: str) -> None:
@@ -259,7 +267,26 @@ def preguntar(sesion: str, pregunta: str, usar_gemini: bool = False, documento: 
     if proveedor == "local" and documento is None:
         raise ValueError("Selecciona un documento para utilizar IA local.")
     es_global = pregunta_global(pregunta)
-    fuentes = buscar(sesion, pregunta, limite=14 if es_global else 3, documento=documento)
+    # Con Qwen y PDFs breves, pasar el contenido completo evita que el
+    # buscador léxico descarte una pregunta formulada con otros términos.
+    # Qwen debe decidir si el dato está o no en la evidencia presentada.
+    if proveedor == "local":
+        seleccion = [d for d in SESIONES.get(comprobar_sesion(sesion), [])
+                     if d["nombre"] == documento]
+        if not seleccion:
+            raise ValueError("El documento seleccionado no pertenece a esta sesión.")
+        fragmentos = seleccion[0]["trozos"]
+        total = sum(len(f["texto"]) for f in fragmentos)
+        if total <= 7500:
+            fuentes = [{**f, "numero": indice} for indice, f in enumerate(fragmentos, 1)]
+        else:
+            fuentes = buscar(sesion, pregunta, limite=12 if es_global else 6, documento=documento)
+            if not fuentes:
+                # Retomar la evidencia de inicio y final; no inventar un resultado.
+                muestras = fragmentos[:3] + (fragmentos[-3:] if len(fragmentos) > 3 else [])
+                fuentes = [{**f, "numero": indice} for indice, f in enumerate(muestras, 1)]
+    else:
+        fuentes = buscar(sesion, pregunta, limite=14 if es_global else 3, documento=documento)
     if not fuentes:
         return {"estado": "sin_contexto_seguro", "respuesta": "No encontré fragmentos relacionados con esa pregunta en el documento seleccionado." if documento else "No encontré fragmentos relacionados con esa pregunta en los documentos cargados.", "fuentes": [], "modo": proveedor}
     if proveedor == "local":
