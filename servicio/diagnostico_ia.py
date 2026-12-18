@@ -24,7 +24,7 @@ def codigo_error(exc: Exception) -> int | None:
         codigo = getattr(respuesta, "status_code", None)
     bruto = str(exc)
     if codigo is None:
-        coincidencia = re.search(r"(?<!\\d)(400|401|403|404|408|429|500|502|503|504)(?!\\d)", bruto)
+        coincidencia = re.search(r"(?<!\d)(400|401|403|404|408|429|500|502|503|504)(?!\d)", bruto)
         if coincidencia:
             codigo = int(coincidencia.group(1))
     if codigo is None:
