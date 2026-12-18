@@ -88,22 +88,58 @@ def test_gemini_consulta_la_api_sin_exponer_clave(monkeypatch):
     monkeypatch.setenv("GEMINI_MODEL", "gemini-3.8-flash")
     capturas = []
 
-    def servidor(request, timeout):
-        capturas.append((request, timeout))
-        return BytesIO(json.dumps(
-            respuesta_http("Comienza el 12 de abril de 2027.", [1])
-        ).encode())
+    class Simulacion:
+        status_code = 200
 
-    monkeypatch.setattr(gm, "urlopen", servidor)
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return respuesta_http("Comienza el 12 de abril de 2027.", [1])
+
+    def servidor(url, json, headers, timeout):
+        capturas.append((url, json, headers, timeout))
+        return Simulacion()
+
+    monkeypatch.setattr(gm.requests, "post", servidor)
     respuesta = gm.responder("¿Cuándo es?", fuente())
     assert respuesta["estado"] == "completado"
     assert len(capturas) == 1
-    peticion, timeout = capturas[0]
-    assert timeout == 75
-    assert peticion.full_url.endswith("gemini-3.8-flash:generateContent")
-    assert "CLAVE_TEMPORAL_PRUEBA_PRIVADA" not in peticion.full_url
-    assert "CLAVE_TEMPORAL_PRUEBA_PRIVADA" not in peticion.data.decode()
-    assert peticion.get_method() == "POST"
+    url, cuerpo, headers, timeout = capturas[0]
+    assert timeout == (12, 100)
+    assert url.endswith("gemini-3.8-flash:generateContent")
+    assert "CLAVE_TEMPORAL_PRUEBA_PRIVADA" not in url
+    assert "CLAVE_TEMPORAL_PRUEBA_PRIVADA" not in str(cuerpo)
+    assert headers["x-goog-api-key"] == "CLAVE_TEMPORAL_PRUEBA_PRIVADA"
+
+
+def test_diagnostico_indica_clave_presente_y_api_accesible(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "CLAVE_TEMPORAL_PRUEBA_PRIVADA")
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    class Simulacion:
+        status_code = 200
+
+    def servidor(url, headers, timeout):
+        assert timeout == (10, 15)
+        assert "CLAVE_TEMPORAL_PRUEBA_PRIVADA" not in url
+        return Simulacion()
+
+    monkeypatch.setattr(gm.requests, "get", servidor)
+    resultado = gm.diagnosticar_configuracion_y_red()
+    assert resultado["clave_configurada"] is True
+    assert resultado["red"] == "conectada"
+    assert resultado["origen_clave"] == "GEMINI_API_KEY"
+    assert "CLAVE_TEMPORAL_PRUEBA_PRIVADA" not in str(resultado)
+
+
+def test_diagnostico_identifica_fallo_tls(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "CLAVE_TEMPORAL_PRUEBA_PRIVADA")
+    def servidor(url, headers, timeout):
+        raise gm.requests.exceptions.SSLError("CERTIFICADO PRIVADO")
+    monkeypatch.setattr(gm.requests, "get", servidor)
+    resultado = gm.diagnosticar_configuracion_y_red()
+    assert resultado["red"] == "fallo_tls"
+    assert "CERTIFICADO PRIVADO" not in str(resultado)
 
 
 def test_gemini_usa_texto_completo_si_pdf_es_breve(monkeypatch):
