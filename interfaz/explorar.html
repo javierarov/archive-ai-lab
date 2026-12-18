@@ -38,8 +38,12 @@ button:hover{background:#3a4a70}button:disabled{opacity:.5;cursor:wait}
 .model-select select{width:100%}
 .primary{background:#987bf3;color:#141126;border-color:#987bf3;font-weight:750}
 .primary:hover{background:#baa7ff}
-.mini-actions{display:flex;gap:9px;margin-top:10px}
-.mini-actions button{font-size:12px;padding:7px 10px;border-radius:22px}
+.progress-area{margin-top:14px}
+.progress-label{display:block;margin:0 0 9px;font-size:12px;color:#d1c6ff}
+.progress-track{height:9px;border:1px solid #635f9b;border-radius:30px;background:#101a2c;overflow:hidden;position:relative}
+.progress-track::after{content:"";position:absolute;inset:0 auto 0 0;width:35%;border-radius:30px;background:linear-gradient(90deg,#6f67d1,#b7a0ff,#866ae4);animation:avance-consulta 1.6s ease-in-out infinite}
+@keyframes avance-consulta{from{transform:translateX(-110%)}to{transform:translateX(390%)}}
+@media(prefers-reduced-motion:reduce){.progress-track::after{animation:none;width:100%}}
 .status{font-size:12px;color:#b8c8e2;min-height:18px;margin:12px 0 0}
 .warning{font-size:12px;color:#e0c1ff;margin:10px 0 0}
 .result{display:none;margin-top:20px;border-top:1px solid #3a4d6b;padding-top:20px}
@@ -89,15 +93,12 @@ button:hover{background:#3a4a70}button:disabled{opacity:.5;cursor:wait}
     </label>
     <button id="enviar" class="primary" type="button">Consultar</button>
    </div>
-   <div class="mini-actions">
-    <button id="probarLocal" type="button">Comprobar Qwen</button>
-    <button id="probarGemini" type="button" hidden>Probar conexión Gemini</button>
-    <button id="diagnosticoGemini" type="button">Diagnosticar Gemini</button>
+   <div id="progreso" class="progress-area" hidden>
+    <span id="progresoTexto" class="progress-label">Analizando el documento...</span>
+    <div class="progress-track" role="progressbar" aria-label="Consulta en curso" aria-valuetext="Procesando la consulta"></div>
    </div>
    <p id="notaNube" class="warning" hidden>Gemini envía fragmentos del documento a un servicio externo.</p>
-   <p id="estadoLocal" class="status" role="status"></p>
-   <p id="estadoPruebaGemini" class="status" role="status"></p>
-   <p id="status" class="status" role="status"></p>
+   <p id="status" class="status" role="status" aria-live="polite"></p>
    <section id="resultado" class="result" aria-live="polite">
     <h3 id="tituloRespuesta">Resultado</h3>
     <div id="texto" class="answer"></div>
@@ -182,45 +183,6 @@ function actualizarAviso(){
  $("notaNube").hidden=$("proveedor").value!=="gemini";
 }
 $("proveedor").addEventListener("change",actualizarAviso);
-async function comprobarLocal(){
- const boton=$("probarLocal");boton.disabled=true;
- try{
-  const r=await api("modelo-local");
-  $("estadoLocal").textContent=r.disponible?"Qwen local conectado · "+r.modelo:r.mensaje;
-  return r.disponible;
- }catch(e){$("estadoLocal").textContent=e.message;return false;}
- finally{boton.disabled=false;}
-}
-$("probarLocal").addEventListener("click",comprobarLocal);
-$("diagnosticoGemini").addEventListener("click",async()=>{
- const boton=$("diagnosticoGemini");
- boton.disabled=true;
- estado("Diagnosticando red y configuración de Gemini desde Docker...");
- try{
-  const r=await api("diagnostico-gemini");
-  const conflicto=r.variables_en_conflicto
-   ? " · Aviso: GEMINI_API_KEY y GOOGLE_API_KEY contienen valores diferentes." : "";
-  estado("Gemini: "+r.red+" · "+r.detalle+" · Modelo: "+r.modelo+
-   " · Clave: "+(r.clave_configurada?"configurada":"ausente")+conflicto);
- }catch(e){
-  estado("Diagnóstico: "+e.message);
- }finally{
-  boton.disabled=false;
- }
-});
-$("probarGemini").addEventListener("click",async()=>{
- const boton=$("probarGemini");
- boton.disabled=true;
- $("estadoPruebaGemini").textContent="Probando Gemini con un documento ficticio (no el PDF abierto)...";
- try{
-  const r=await api("probar-ia",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-  $("estadoPruebaGemini").textContent="Prueba Gemini aprobada · "+r.modelo+". Para obtener una respuesta sobre tu PDF, pulsa Consultar.";
- }catch(e){
-  $("estadoPruebaGemini").textContent="Prueba Gemini fallida: "+e.message;
- }finally{
-  boton.disabled=false;
- }
-});
 $("enviar").addEventListener("click",async()=>{
  const pregunta=$("pregunta").value.trim();
  if(!documentoActivo){estado("Carga un documento desde Inicio.");return;}
@@ -228,9 +190,13 @@ $("enviar").addEventListener("click",async()=>{
  const nombreConsultado=documentoActivo;
  const proveedor=$("proveedor").value;
  const boton=$("enviar");boton.disabled=true;
+ $("documento").disabled=true;
+ $("proveedor").disabled=true;
  boton.textContent="Consultando...";
  $("resultado").style.display="none";
- estado("Consultando el documento seleccionado con "+(proveedor==="gemini"?"Gemini":proveedor==="local"?"Qwen":"recuperación extractiva")+"...");
+ $("progresoTexto").textContent="Procesando consulta con "+(proveedor==="gemini"?"Gemini":proveedor==="local"?"Qwen local":"recuperación documental")+"...";
+ $("progreso").hidden=false;
+ estado("");
  try{
   const r=await api("preguntar",{method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({sesion,pregunta,documento:nombreConsultado,proveedor})});
@@ -255,7 +221,13 @@ $("enviar").addEventListener("click",async()=>{
   $("resultado").style.display="block";
   estado(!conFuentes?"Consulta completada sin evidencia suficiente.":"Consulta completada.");
  }catch(e){if(documentoActivo===nombreConsultado)estado("Error: "+e.message);}
- finally{boton.disabled=false;boton.textContent="Consultar";}
+ finally{
+  boton.disabled=false;
+  boton.textContent="Consultar";
+  $("documento").disabled=!documentosCargados.length;
+  $("proveedor").disabled=false;
+  $("progreso").hidden=true;
+ }
 });
 (async()=>{
  try{
@@ -273,9 +245,7 @@ $("enviar").addEventListener("click",async()=>{
   const conf=await api("configuracion");
   const opt=$("proveedor").querySelector('option[value="gemini"]');
   opt.disabled=!conf.gemini_disponible;
-  $("probarGemini").hidden=!conf.gemini_disponible;
   actualizarAviso();
-  await comprobarLocal();
  }catch(error){estado("Error: "+error.message);}
 })();
 </script>
