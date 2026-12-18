@@ -12,9 +12,13 @@
 
 **[Ver ficha de entrega, ejecución, evidencia y limitaciones](ENTREGA_GATE3_SKILLNEST.md)**
 
+▶️ **[Reproducir demostración de Archive AI Lab (1:26)](https://youtu.be/322jaygFzk0)**
+
+El video presenta la carga y consulta de documentos con **Gemini en la nube** y **Qwen 3.5 mediante Ollama local**, mostrando respuestas y referencias documentales.
+
 **Rama de entrega:** `feature/gate3-preguntale-documentos`  
 **Enlace para la plataforma:** https://github.com/javierarov/archive-ai-lab/tree/feature/gate3-preguntale-documentos  
-**Video:** pendiente de registrar y compartir posteriormente, si la plataforma permite complementar la entrega.
+**Video demostrativo (1:26):** [Ver Archive AI Lab con Gemini y Qwen 3.5 en YouTube](https://youtu.be/322jaygFzk0) · enlace no listado.
 
 El MVP permite consultar PDF con **Qwen local (Ollama)** y **Gemini**. Se observó al menos una respuesta real de Gemini con citas en una infografía pública de SERNATUR (18-12-2026); esto acredita una demostración exitosa, **no garantiza disponibilidad o precisión constante**. El repositorio contiene el código y la documentación; los PDF personales utilizados en pruebas no deben publicarse.
 
