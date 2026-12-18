@@ -191,11 +191,17 @@ async function comprobarLocal(){
 }
 $("probarLocal").addEventListener("click",comprobarLocal);
 $("probarGemini").addEventListener("click",async()=>{
- estado("Comprobando Gemini...");
+ const boton=$("probarGemini");
+ boton.disabled=true;
+ estado("Probando Gemini con un texto sintético y una cita...");
  try{
   const r=await api("probar-ia",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-  estado("Gemini conectado · "+r.modelo);
- }catch(e){estado("Error: "+e.message);}
+  estado(r.mensaje+" · "+r.modelo);
+ }catch(e){
+  estado("Prueba Gemini: "+e.message);
+ }finally{
+  boton.disabled=false;
+ }
 });
 $("enviar").addEventListener("click",async()=>{
  const pregunta=$("pregunta").value.trim();
