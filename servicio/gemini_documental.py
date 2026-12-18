@@ -207,6 +207,85 @@ def responder(pregunta: str, fuentes: list[dict]) -> dict:
     return interpretar(datos, fuentes, nombre)
 
 
+
+def diagnosticar_configuracion_y_red() -> dict:
+    """Comprobación sin documentos, sin prompts y sin exponer la clave.
+
+    Prueba la MISMA pila HTTPS que usa la generación de Gemini.
+    No devuelve cuerpo ni cabeceras del proveedor.
+    """
+    tiene_gemini = bool((os.getenv("GEMINI_API_KEY") or "").strip())
+    tiene_google = bool((os.getenv("GOOGLE_API_KEY") or "").strip())
+    hay_conflicto = (
+        tiene_gemini and tiene_google and
+        os.getenv("GEMINI_API_KEY", "").strip() !=
+        os.getenv("GOOGLE_API_KEY", "").strip()
+    )
+    salida = {
+        "clave_configurada": clave_configurada(),
+        "origen_clave": (
+            "GEMINI_API_KEY" if tiene_gemini else
+            "GOOGLE_API_KEY" if tiene_google else "ninguna"
+        ),
+        "variables_en_conflicto": bool(hay_conflicto),
+        "modelo": modelo(),
+        "red": "no_comprobada",
+        "detalle": "",
+    }
+    if not clave_configurada():
+        salida["detalle"] = (
+            "No hay una clave válida en el contenedor. Revisa el .env "
+            "de la raíz y recrea Docker Compose."
+        )
+        return salida
+
+    try:
+        # Solo solicita la lista de modelos con la clave; no manda PDF ni prompts.
+        respuesta = requests.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            headers={"x-goog-api-key": clave()},
+            timeout=(10, 15),
+        )
+        salida["codigo_http"] = respuesta.status_code
+        if respuesta.status_code == 200:
+            salida["red"] = "conectada"
+            salida["detalle"] = "HTTPS y autenticación con Gemini funcionan."
+        elif respuesta.status_code in {401, 403}:
+            salida["red"] = "autenticacion_rechazada"
+            salida["detalle"] = (
+                "Google respondió, pero rechazó la clave o sus permisos."
+            )
+        elif respuesta.status_code in {400, 404}:
+            salida["red"] = "solicitud_rechazada"
+            salida["detalle"] = (
+                "Google es accesible; revisa clave y endpoint."
+            )
+        elif respuesta.status_code in {429, 500, 502, 503, 504}:
+            salida["red"] = "proveedor_no_disponible"
+            salida["detalle"] = (
+                "Google respondió con un error temporal o de cuota."
+            )
+        else:
+            salida["red"] = "respuesta_http"
+            salida["detalle"] = "Google respondió por HTTPS."
+    except requests.exceptions.SSLError:
+        salida["red"] = "fallo_tls"
+        salida["detalle"] = "Falló la verificación del certificado HTTPS."
+    except requests.exceptions.ProxyError:
+        salida["red"] = "fallo_proxy"
+        salida["detalle"] = "Un proxy bloquea la conexión desde Docker."
+    except requests.exceptions.ConnectTimeout:
+        salida["red"] = "conexion_agotada"
+        salida["detalle"] = "No se pudo establecer HTTPS dentro del tiempo límite."
+    except requests.exceptions.ReadTimeout:
+        salida["red"] = "lectura_agotada"
+        salida["detalle"] = "La conexión se estableció, pero Google no respondió a tiempo."
+    except requests.exceptions.ConnectionError:
+        salida["red"] = "fallo_red"
+        salida["detalle"] = "Error de DNS, ruta de red o conexión interrumpida."
+    return salida
+
+
 def prueba_documental() -> dict:
     """Prueba el MISMO motor con un texto sintético, sin transmitir PDFs reales."""
     fuente = [{
