@@ -51,6 +51,15 @@ def salud():
 
 @app.get("/", response_class=HTMLResponse)
 def inicio():
+    """Portada documental para cargar un archivo y pasar a Explorar."""
+    return HTMLResponse(
+        Path(__file__).with_name("inicio.html").read_text(encoding="utf-8")
+    )
+
+
+@app.get("/clasico", response_class=HTMLResponse)
+def clasico():
+    """Mantiene la interfaz previa del Gate 3 sin alterar /consultar."""
     return pagina()
 
 
