@@ -19,7 +19,7 @@ from servicio.diagnostico_ia import clave_configurada, clasificar_error
 MAX_ARCHIVO = 10 * 1024 * 1024
 MAX_DOCUMENTOS = 3
 MAX_PAGINAS = 15
-MIN_TEXTO_PAGINA = 25
+MIN_TEXTO_PAGINA = 160
 SESIONES: dict[str, list[dict[str, Any]]] = {}
 
 EJEMPLOS = {
@@ -162,8 +162,9 @@ def cargar_archivo(sesion: str, nombre: str, datos: bytes) -> dict:
         except Exception as exc:
             raise ValueError("No se pudo leer el PDF; comprueba que no esté protegido.") from exc
 
-        # OCR selectivo: solo páginas sin suficiente texto extraíble.
-        # Las páginas digitales nunca se envían innecesariamente al OCR.
+        # OCR selectivo: páginas con texto nulo o demasiado escaso,
+        # incluidos PDF híbridos donde solo son legibles los encabezados.
+        # Los PDF digitales con texto suficiente evitan OCR innecesario.
         paginas_ocr = 0
         for indice, texto in enumerate(paginas):
             if len(texto.strip()) >= MIN_TEXTO_PAGINA:
