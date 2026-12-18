@@ -48,6 +48,9 @@ button:hover{background:#3c4b70}button:disabled{opacity:.45;cursor:wait}
 .suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
 .chip{border-radius:25px;font-size:12px;padding:7px 11px;color:#d9e3f5}
 .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.provider{display:flex;align-items:center;gap:8px;font-size:13px;color:#e2e2fc}
+.provider select{font:inherit;background:#253451;color:#f2efff;border:1px solid #65739d;border-radius:10px;padding:9px 12px;max-width:100%}
+.provider select:focus{outline:2px solid #b39cff}
 .primary{background:#967bf3;border-color:#967bf3;color:#101126;font-weight:780}
 .primary:hover{background:#baa8ff}
 label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
@@ -105,12 +108,20 @@ label.mode{font-size:13px;color:#e2e2fc;display:flex;align-items:center;gap:7px}
         <button class="chip" data-pregunta="Resume el documento">Resúmelo</button>
       </div>
       <div class="actions">
+        <label class="provider" for="proveedor">Motor de respuesta
+          <select id="proveedor">
+            <option value="local">Qwen local (Ollama)</option>
+            <option value="extractivo">Solo fragmentos (sin IA)</option>
+            <option value="gemini">Gemini (nube)</option>
+          </select>
+        </label>
         <button id="enviar" class="primary">Consultar documento</button>
-        <label class="mode"><input type="checkbox" id="gemini"/> Responder con Gemini</label>
-        <button type="button" id="probarGemini" class="chip">Probar conexión de IA</button>
+        <button type="button" id="probarLocal" class="chip">Comprobar Qwen local</button>
+        <button type="button" id="probarGemini" class="chip">Probar Gemini</button>
       </div>
-      <p id="notaModo" class="note">Comprobando si hay una clave de Gemini configurada. El OCR se ejecuta localmente. Activa Gemini solo para documentos públicos o previamente anonimizados, ya que envía fragmentos al proveedor.</p>
-      <p id="estadoGemini" class="note" role="status">Puedes probar la conexión sin transmitir ningún documento.</p>
+      <p id="notaModo" class="note">En modo local el PDF, OCR y respuesta permanecen en tu computador. Gemini envía los fragmentos recuperados al proveedor externo.</p>
+      <p id="estadoLocal" class="note" role="status">Comprobando disponibilidad del modelo local...</p>
+      <p id="estadoGemini" class="note" role="status">Prueba Gemini opcional, sin transmitir documentos.</p>
       <div id="status" role="status"></div>
       <section id="resultado" class="result" aria-live="polite">
         <h3 id="tituloRespuesta">Resultado documental</h3>
@@ -275,6 +286,33 @@ $("archivo").addEventListener("change",async(e)=>{
  }catch(e){estado("Error: "+e.message);}
  e.target.value="";
 });
+async function comprobarLocal(){
+ const boton=$("probarLocal");
+ boton.disabled=true;
+ $("estadoLocal").textContent="Comprobando el servicio Ollama desde Docker...";
+ try{
+  const r=await api("modelo-local");
+  $("estadoLocal").textContent=(r.disponible?"✓ ":"")+"Qwen local: "+r.mensaje+" Modelo: "+r.modelo;
+  if(r.disponible)$("proveedor").value="local";
+  actualizarAvisoProveedor();
+  return r.disponible;
+ }catch(e){
+  $("estadoLocal").textContent="Qwen local: no se pudo comprobar la conexión desde Docker. "+e.message;
+  return false;
+ }finally{
+  boton.disabled=false;
+ }
+}
+function actualizarAvisoProveedor(){
+ const proveedor=$("proveedor").value;
+ $("notaModo").textContent=proveedor==="local"
+  ? "Modo local: el documento, el OCR y los fragmentos se procesan en tu equipo mediante Qwen/Ollama. Las citas indican el texto documental de origen."
+  : proveedor==="gemini"
+  ? "Atención: al consultar con Gemini se envían fragmentos del documento al proveedor externo. Usa solo archivos públicos o anonimizados."
+  : "Modo extractivo: muestra fragmentos del documento, pero no redacta una respuesta mediante inteligencia artificial.";
+}
+$("proveedor").addEventListener("change",actualizarAvisoProveedor);
+$("probarLocal").addEventListener("click",comprobarLocal);
 $("probarGemini").addEventListener("click",async()=>{
  const boton=$("probarGemini");
  boton.disabled=true;
@@ -298,10 +336,10 @@ $("enviar").addEventListener("click",async()=>{
   estado("Buscando únicamente en "+nombreConsultado+"...");
   const r=await api("preguntar",{
    method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({sesion,pregunta,documento:nombreConsultado,usar_gemini:$("gemini").checked})
+   body:JSON.stringify({sesion,pregunta,documento:nombreConsultado,proveedor:$("proveedor").value})
   });
   if(nombreConsultado!==documentoActivo)return;
-  $("tituloRespuesta").textContent=r.modo==="gemini" ? "Respuesta con IA y citas" : "Extractos documentales, sin IA generativa";
+  $("tituloRespuesta").textContent=r.modo==="local" ? "Respuesta de Qwen local con citas" : r.modo==="gemini" ? "Respuesta de Gemini con citas" : "Extractos documentales, sin IA generativa";
   $("texto").textContent=r.respuesta;
   $("fuentes").replaceChildren();
   for(const f of r.fuentes){
@@ -316,21 +354,23 @@ $("enviar").addEventListener("click",async()=>{
   }
   if(!r.fuentes.length)$("fuentes").textContent="Sin fragmentos citados.";
   $("resultado").style.display="block";
-  estado("Estado: "+r.estado+" · Documento: "+nombreConsultado+" · Modo: "+(r.modo==="gemini"?"Gemini":"fragmentos, sin IA generativa"));
+  estado("Estado: "+r.estado+" · Documento: "+nombreConsultado+" · Modo: "+(r.modo==="local"?"Qwen local":r.modo==="gemini"?"Gemini":"fragmentos, sin IA generativa"));
  }catch(e){if(nombreConsultado===documentoActivo)estado("Error: "+e.message);}
  finally{boton.disabled=false;}
 });
 (async()=>{
  try{
   const config=await api("configuracion");
-  $("gemini").disabled=!config.gemini_disponible;
-  $("gemini").checked=false;
   $("probarGemini").disabled=!config.gemini_disponible;
-  $("notaModo").textContent=config.gemini_disponible
-   ? "Se detectó una clave de Gemini, pero la conexión aún no ha sido verificada. Usa «Probar conexión de IA» antes de consultar. El OCR es local. Activa Gemini solo para PDF públicos o anonimizados, porque sus fragmentos se envían al proveedor."
-   : "No hay clave de Gemini configurada. Añade GEMINI_API_KEY al archivo .env y recrea el contenedor. El OCR y la lectura extractiva siguen funcionando localmente.";
   $("estadoGemini").textContent=config.gemini_disponible
-   ? "Prueba de conexión disponible (no envía archivos)." : "Conexión de IA no configurada.";
+   ? "Gemini disponible para probar (opcional, en la nube)." : "Gemini no configurado (no afecta el modo local).";
+  $("proveedor").value="local";
+  actualizarAvisoProveedor();
+  const listo=await comprobarLocal();
+  if(!listo){
+   $("proveedor").value="extractivo";
+   actualizarAvisoProveedor();
+  }
   const r=await api("lista?sesion="+encodeURIComponent(sesion));
   renderLista(r.documentos);
   if(!r.documentos.length){
