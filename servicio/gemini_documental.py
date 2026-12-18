@@ -77,7 +77,6 @@ def construir_solicitud(pregunta: str, fuentes: list[dict]) -> dict:
             )}],
         }],
         "generationConfig": {
-            "temperature": 0,
             "maxOutputTokens": 2048,
             "thinkingConfig": {"thinkingLevel": "LOW"},
             "responseMimeType": "application/json",
