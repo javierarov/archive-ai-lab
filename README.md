@@ -2,6 +2,16 @@
 
 **Laboratorio educativo de consulta documental asistida por IA**, con FastAPI, recuperación RAG, referencias verificables, filtros de contexto y una interfaz web. Desarrollado para la Especialización en IA Avanzada para Roles Emergentes de Skillnest y Accenture.
 
+## Gate 3 · Entrega Skillnest
+
+**[Ver ficha de entrega, ejecución, evidencia y limitaciones](ENTREGA_GATE3_SKILLNEST.md)**
+
+**Rama de entrega:** `feature/gate3-preguntale-documentos`  
+**Enlace para la plataforma:** https://github.com/javierarov/archive-ai-lab/tree/feature/gate3-preguntale-documentos  
+**Video:** pendiente de registrar y compartir posteriormente, si la plataforma permite complementar la entrega.
+
+El MVP funcional prioriza **Qwen local mediante Ollama**. Gemini es alternativo y **no está validado de manera estable** en las consultas reales. El repositorio contiene el código y la documentación; los PDF personales utilizados en pruebas no deben publicarse.
+
 ## Flujo principal: Inicio → Explorar
 
 Abre **http://127.0.0.1:8088/**. La portada permite cargar un PDF, TXT o MD propio, elegir uno de los tres ejemplos provisionales o reabrir un documento de la sesión. Al cargar o seleccionar, la aplicación pasa **automáticamente** a **/explorar** y abre el mismo documento para hacer preguntas con Qwen local, Gemini opcional o recuperación extractiva.
