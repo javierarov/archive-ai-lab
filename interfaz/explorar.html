@@ -91,11 +91,12 @@ button:hover{background:#3a4a70}button:disabled{opacity:.5;cursor:wait}
    </div>
    <div class="mini-actions">
     <button id="probarLocal" type="button">Comprobar Qwen</button>
-    <button id="probarGemini" type="button" hidden>Probar Gemini</button>
+    <button id="probarGemini" type="button" hidden>Probar conexión Gemini</button>
     <button id="diagnosticoGemini" type="button">Diagnosticar Gemini</button>
    </div>
    <p id="notaNube" class="warning" hidden>Gemini envía fragmentos del documento a un servicio externo.</p>
    <p id="estadoLocal" class="status" role="status"></p>
+   <p id="estadoPruebaGemini" class="status" role="status"></p>
    <p id="status" class="status" role="status"></p>
    <section id="resultado" class="result" aria-live="polite">
     <h3 id="tituloRespuesta">Resultado</h3>
@@ -210,12 +211,12 @@ $("diagnosticoGemini").addEventListener("click",async()=>{
 $("probarGemini").addEventListener("click",async()=>{
  const boton=$("probarGemini");
  boton.disabled=true;
- estado("Probando Gemini con un texto sintético y una cita...");
+ $("estadoPruebaGemini").textContent="Probando Gemini con un documento ficticio (no el PDF abierto)...";
  try{
   const r=await api("probar-ia",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-  estado(r.mensaje+" · "+r.modelo);
+  $("estadoPruebaGemini").textContent="Prueba Gemini aprobada · "+r.modelo+". Para obtener una respuesta sobre tu PDF, pulsa Consultar.";
  }catch(e){
-  estado("Prueba Gemini: "+e.message);
+  $("estadoPruebaGemini").textContent="Prueba Gemini fallida: "+e.message;
  }finally{
   boton.disabled=false;
  }
@@ -227,8 +228,9 @@ $("enviar").addEventListener("click",async()=>{
  const nombreConsultado=documentoActivo;
  const proveedor=$("proveedor").value;
  const boton=$("enviar");boton.disabled=true;
+ boton.textContent="Consultando...";
  $("resultado").style.display="none";
- estado("Analizando documento...");
+ estado("Consultando el documento seleccionado con "+(proveedor==="gemini"?"Gemini":proveedor==="local"?"Qwen":"recuperación extractiva")+"...");
  try{
   const r=await api("preguntar",{method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({sesion,pregunta,documento:nombreConsultado,proveedor})});
@@ -253,7 +255,7 @@ $("enviar").addEventListener("click",async()=>{
   $("resultado").style.display="block";
   estado(!conFuentes?"Consulta completada sin evidencia suficiente.":"Consulta completada.");
  }catch(e){if(documentoActivo===nombreConsultado)estado("Error: "+e.message);}
- finally{boton.disabled=false;}
+ finally{boton.disabled=false;boton.textContent="Consultar";}
 });
 (async()=>{
  try{
