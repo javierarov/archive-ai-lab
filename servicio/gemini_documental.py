@@ -128,6 +128,10 @@ def pedir_respuesta(pregunta: str, fuentes: list[dict]) -> tuple[dict, str]:
         raise RuntimeError(
             "Error de red, DNS o conexión cerrada entre Docker y la API Gemini."
         ) from None
+    except requests.exceptions.RequestException:
+        raise RuntimeError(
+            "Gemini tuvo un error HTTP no clasificado en la conexión."
+        ) from None
     except (TypeError, ValueError):
         raise RuntimeError("Gemini devolvió un JSON de red no válido.") from None
     if not isinstance(datos, dict):
