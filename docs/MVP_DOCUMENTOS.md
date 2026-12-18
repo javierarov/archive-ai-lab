@@ -138,3 +138,12 @@ Los modos disponibles son:
 
 Las citas verifican que los números corresponden a fragmentos del PDF seleccionado; **no garantizan exactitud semántica total**. La demostración se debe grabar con un documento real revisado y una pregunta cuya respuesta pueda corroborarse visualmente. Un modelo local pequeño puede tardar durante su primera carga y puede equivocarse. El funcionamiento real desde Docker debe probarse en el equipo antes de grabar.
 
+
+
+## Diagnóstico de red y variables de entorno (Gemini)
+
+Desde la pantalla Explorar, usar **Diagnosticar Gemini** antes de **Probar Gemini**. El primer botón evalúa la configuración efectiva del contenedor y la conectividad HTTPS usando un GET a la lista de modelos; no transmite PDF ni mensajes de usuario. El segundo realiza una consulta generativa con una fuente sintética y verifica la cita.
+
+El cliente Gemini ahora emplea `requests` para aprovechar `certifi` y la gestión habitual de proxies. Se distinguen problemas de TLS, proxy, conexión, lectura agotada, autenticación y errores HTTP del proveedor. El diagnóstico no devuelve la clave y no debe tratarse como verificación de precisión documental.
+
+Configurar `GEMINI_API_KEY` y `GEMINI_MODEL` en `.env` junto a `compose.yaml`; reconstruir/recrear Docker tras editarlo. Evitar publicar resultados de `docker compose config` porque puede mostrar secretos. El OCR es anterior a la consulta: Gemini recibe texto, no capturas del PDF.
