@@ -102,6 +102,7 @@ async def explorar_proxy(accion: str, request: Request):
         "lista": "GET",
         "configuracion": "GET",
         "modelo-local": "GET",
+        "diagnostico-gemini": "GET",
         "probar-ia": "POST",
         "ejemplo": "POST",
         "archivo": "POST",
