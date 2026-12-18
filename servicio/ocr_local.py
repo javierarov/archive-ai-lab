@@ -6,6 +6,8 @@ Requiere Tesseract instalado en el contenedor de la API.
 from __future__ import annotations
 
 import io
+import os
+import shutil
 
 
 def extraer_pagina(datos_pdf: bytes, numero_pagina: int) -> str:
@@ -16,6 +18,16 @@ def extraer_pagina(datos_pdf: bytes, numero_pagina: int) -> str:
         import pytesseract
     except ImportError as exc:
         raise RuntimeError("OCR local no está instalado en el servidor.") from exc
+
+    # Instalaciones habituales en Windows no siempre agregan Tesseract al PATH.
+    if not shutil.which("tesseract") and os.name == "nt":
+        for ruta in (
+            r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+            r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+        ):
+            if os.path.isfile(ruta):
+                pytesseract.pytesseract.tesseract_cmd = ruta
+                break
 
     try:
         with fitz.open(stream=datos_pdf, filetype="pdf") as pdf:
