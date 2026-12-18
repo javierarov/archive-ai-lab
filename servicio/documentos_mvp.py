@@ -285,7 +285,7 @@ def respuesta_gemini(pregunta: str, fuentes: list[dict]) -> dict:
     )
     try:
         llm = ChatGoogleGenerativeAI(
-            model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
             temperature=0,
             max_retries=0,
         )
