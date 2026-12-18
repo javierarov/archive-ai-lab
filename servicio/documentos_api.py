@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from servicio import documentos_mvp as motor
 from servicio.diagnostico_ia import clave_configurada
-from servicio.gemini_documental import prueba_documental
+from servicio.gemini_documental import prueba_documental, diagnosticar_configuracion_y_red
 from servicio.documentos_visuales import pdf_ejemplo, VISUALES
 from servicio.ollama_local import modelos_disponibles
 
@@ -43,6 +43,12 @@ def error_mvp(exc: Exception):
 def configuracion():
     """Solo comunica disponibilidad; nunca devuelve claves."""
     return {"gemini_disponible": clave_configurada(), "ocr_local": True}
+
+
+@router.get("/diagnostico-gemini")
+def diagnostico_gemini():
+    """No envía documentos y no divulga ninguna credencial."""
+    return diagnosticar_configuracion_y_red()
 
 
 @router.get("/modelo-local")
