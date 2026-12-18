@@ -282,12 +282,12 @@ def respuesta_gemini(pregunta: str, fuentes: list[dict]) -> dict:
         "Si no hay evidencia suficiente, di que no está en el documento. "
         "No inventes fechas, precios, requisitos ni plazos."
     )
-    llm = ChatGoogleGenerativeAI(
-        model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-        temperature=0,
-        max_retries=0,
-    )
     try:
+        llm = ChatGoogleGenerativeAI(
+            model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            temperature=0,
+            max_retries=0,
+        )
         mensaje = llm.invoke([
             SystemMessage(content=instrucciones),
             HumanMessage(content=f"Pregunta: {pregunta}\n\nContexto documental:\n{contexto}"),
