@@ -10,7 +10,7 @@
 **Enlace para la plataforma:** https://github.com/javierarov/archive-ai-lab/tree/feature/gate3-preguntale-documentos  
 **Video:** pendiente de registrar y compartir posteriormente, si la plataforma permite complementar la entrega.
 
-El MVP funcional prioriza **Qwen local mediante Ollama**. Gemini es alternativo y **no está validado de manera estable** en las consultas reales. El repositorio contiene el código y la documentación; los PDF personales utilizados en pruebas no deben publicarse.
+El MVP permite consultar PDF con **Qwen local (Ollama)** y **Gemini**. Se observó al menos una respuesta real de Gemini con citas en una infografía pública de SERNATUR (18-12-2026); esto acredita una demostración exitosa, **no garantiza disponibilidad o precisión constante**. El repositorio contiene el código y la documentación; los PDF personales utilizados en pruebas no deben publicarse.
 
 ## Flujo principal: Inicio → Explorar
 
@@ -27,7 +27,7 @@ La consulta local está diseñada para una presentación funcional en Skillnest.
 
 ## Diagnóstico de Gemini desde Docker (sin exponer la clave)
 
-En **Explorar**, pulsa **Diagnosticar Gemini**. El diagnóstico revisa si el contenedor recibió la clave y el modelo desde `.env`, y realiza una solicitud HTTPS para consultar modelos en Google. **No envía PDF, preguntas ni claves a la interfaz**. Muestra estados como `conectada`, `autenticacion_rechazada`, `fallo_tls`, `fallo_proxy`, `conexion_agotada` o `fallo_red`.
+Para depuración desde la API (`GET /documentos/diagnostico-gemini`), el diagnóstico revisa si el contenedor recibió la clave y el modelo desde `.env`, y realiza una solicitud HTTPS para consultar modelos en Google. Los botones de diagnóstico se retiraron de la interfaz para el video. **No envía PDF, preguntas ni claves a la interfaz**. Muestra estados como `conectada`, `autenticacion_rechazada`, `fallo_tls`, `fallo_proxy`, `conexion_agotada` o `fallo_red`.
 
 Para verificar variables sin imprimir secretos:
 
@@ -67,7 +67,7 @@ docker compose exec api python -c "import urllib.request; print(urllib.request.u
 
 Debe imprimir `200`. Si se produce un error de conexión, no significa que falte instalar Qwen: Ollama puede estar escuchando únicamente en el loopback del host y Docker puede no alcanzarlo. Revisa la configuración de red de Ollama y el firewall de Windows; no abras el servicio a Internet ni a redes no confiables.
 
-Abre [http://127.0.0.1:8088/](http://127.0.0.1:8088/), carga un PDF público (o selecciona un ejemplo) y comprueba que se abre **/explorar** con el mismo archivo. Selecciona **Qwen local**, pulsa **Comprobar Qwen** y pregunta «¿De qué trata este documento?» o «Resume el documento». Verifica la respuesta, las fuentes y sus páginas. Puedes volver a Inicio para cambiar el documento.
+Abre [http://127.0.0.1:8088/](http://127.0.0.1:8088/), carga un PDF público (o selecciona un ejemplo) y comprueba que se abre **/explorar** con el mismo archivo. Selecciona **Qwen local** y pregunta «¿De qué trata este documento?» o «Resume el documento». Verifica la respuesta, las fuentes y sus páginas. Puedes volver a Inicio para cambiar el documento.
 
 Los modos disponibles son:
 - **Qwen local**: redacción con LLM local, fragmentos y citas seleccionadas por el modelo, con validación básica de referencias.
