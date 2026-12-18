@@ -261,7 +261,7 @@ def preguntar(sesion: str, pregunta: str, usar_gemini: bool = False, documento: 
     es_global = pregunta_global(pregunta)
     fuentes = buscar(sesion, pregunta, limite=14 if es_global else 3, documento=documento)
     if not fuentes:
-        return {"estado": "sin_contexto_seguro", "respuesta": "No encontré fragmentos relacionados con esa pregunta en el documento seleccionado." if documento else "No encontré fragmentos relacionados con esa pregunta en los documentos cargados.", "fuentes": [], "modo": "extractivo"}
+        return {"estado": "sin_contexto_seguro", "respuesta": "No encontré fragmentos relacionados con esa pregunta en el documento seleccionado." if documento else "No encontré fragmentos relacionados con esa pregunta en los documentos cargados.", "fuentes": [], "modo": proveedor}
     if proveedor == "local":
         from servicio.ollama_local import invocar_chat
         return invocar_chat(pregunta, fuentes)
