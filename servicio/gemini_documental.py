@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import unicodedata
 from urllib.parse import quote
 
 import requests
@@ -60,6 +61,72 @@ def modelo() -> str:
     if not re.fullmatch(r"[a-zA-Z0-9_.-]{3,90}", nombre):
         raise ValueError("El identificador de modelo Gemini no es válido.")
     return nombre
+
+
+
+def reducir_contexto(pregunta: str, fuentes: list[dict]) -> list[dict]:
+    """Selecciona un conjunto pequeño de evidencias para una consulta ágil.
+
+    La selección ocurre después del OCR/extracción local y ANTES de enviar
+    texto a Google. Nunca envía imágenes o el PDF. Conserva IDs y páginas;
+    la validación posterior utiliza exactamente los extractos enviados.
+    """
+    if not fuentes:
+        return []
+
+    def normalizar(texto: str) -> str:
+        n = unicodedata.normalize("NFKD", texto.lower())
+        return "".join(c for c in n if not unicodedata.combining(c))
+
+    pregunta_normal = normalizar(pregunta)
+    es_global = bool(re.search(
+        r"\b(resum\w*|sintesis|trat\w*|principal\w*|contenido|importante\w*)\b",
+        pregunta_normal,
+    ))
+    palabras = {
+        palabra for palabra in re.findall(r"[a-z0-9]{4,}", pregunta_normal)
+        if palabra not in {
+            "este", "esta", "sobre", "cual", "cuales", "documento",
+            "informacion", "indica", "informa", "informe", "puedes",
+            "dime", "fecha", "contenido",
+        }
+    }
+
+    # Para preguntas generales, distribuir la evidencia para no quedarse
+    # solamente con el encabezado del documento.
+    n = len(fuentes)
+    indices_generales = [
+        round(i * (n - 1) / min(3, n - 1)) for i in range(min(4, n))
+    ] if n > 1 else [0]
+    if es_global or not palabras:
+        indices = list(dict.fromkeys(indices_generales))
+    else:
+        puntajes = []
+        for i, f in enumerate(fuentes):
+            texto = normalizar(f["texto"])
+            puntaje = sum(1 for palabra in palabras if palabra in texto)
+            puntajes.append((puntaje, i))
+        puntajes.sort(key=lambda v: (-v[0], v[1]))
+        relevantes = [i for puntaje, i in puntajes if puntaje > 0]
+        indices = relevantes[:4] if relevantes else indices_generales
+        if relevantes and 0 not in indices and len(indices) < 4:
+            indices.append(0)
+        indices.sort()
+
+    seleccion = []
+    restante = 2200
+    for i in indices[:4]:
+        fuente = fuentes[i]
+        fragmento = fuente["texto"].strip()
+        # Enviar máximo 600 caracteres por fragmento y 2200 por consulta.
+        recorte = fragmento[:min(600, restante)]
+        if not recorte:
+            continue
+        seleccion.append({**fuente, "texto": recorte})
+        restante -= len(recorte)
+        if restante <= 0:
+            break
+    return seleccion
 
 
 def construir_solicitud(pregunta: str, fuentes: list[dict]) -> dict:
@@ -207,8 +274,16 @@ def interpretar(datos: dict, fuentes: list[dict], nombre: str) -> dict:
 
 
 def responder(pregunta: str, fuentes: list[dict]) -> dict:
-    datos, nombre = pedir_respuesta(pregunta, fuentes)
-    return interpretar(datos, fuentes, nombre)
+    # Solo se envía a Google la evidencia textual reducida; nunca el PDF.
+    seleccion = reducir_contexto(pregunta, fuentes)
+    if not seleccion:
+        return {
+            "estado": "sin_contexto_seguro",
+            "respuesta": "No hay texto documental suficiente para consultar.",
+            "fuentes": [], "modo": "gemini", "modelo": modelo(),
+        }
+    datos, nombre = pedir_respuesta(pregunta, seleccion)
+    return interpretar(datos, seleccion, nombre)
 
 
 
