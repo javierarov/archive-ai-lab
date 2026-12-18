@@ -162,3 +162,46 @@ def test_pdf_con_texto_seleccionable_no_invoca_ocr(monkeypatch):
     info = motor.cargar_archivo(sesion, "taller.pdf", pdf_ejemplo("taller_visual"))
     assert info["paginas_ocr"] == 0
     assert info["tipo_lectura"] == "texto"
+
+
+def test_resumen_abarca_el_cuerpo_y_no_solo_encabezados():
+    sesion = str(uuid4())
+    parrafos = [
+        "UNIVERSIDAD DOCUMENTAL", "CERTIFICADO", "AÑO 2026",
+        *[
+            f"Sección {n}: el cuerpo contiene antecedentes de una investigación histórica "
+            f"y evidencia documentada del capítulo {n}."
+            for n in range(1, 22)
+        ]
+    ]
+    motor.agregar(sesion, "Documento académico público", ["\n\n".join(parrafos)])
+    resultado = motor.preguntar(
+        sesion, "Resume el documento", documento="Documento académico público"
+    )
+    assert resultado["estado"] == "completado"
+    assert len(resultado["fuentes"]) > 3
+    assert any("Sección 20" in f["texto"] or "Sección 21" in f["texto"]
+               for f in resultado["fuentes"])
+    assert "No puedo redactar un resumen sin IA" in resultado["respuesta"]
+
+
+def test_diagnostico_gemini_no_revela_secreto():
+    from servicio.diagnostico_ia import clasificar_error
+
+    error = RuntimeError(
+        "429 RESOURCE_EXHAUSTED; token=secreto-de-prueba; prompt=texto-privado"
+    )
+    mensaje = clasificar_error(error)
+    assert "429" in mensaje
+    assert "cuota" in mensaje
+    assert "secreto-de-prueba" not in mensaje
+    assert "texto-privado" not in mensaje
+
+
+def test_consulta_global_no_incluye_otro_documento():
+    sesion = str(uuid4())
+    motor.agregar(sesion, "Documento A", ["Contenido detallado y extenso de documento A. " * 10])
+    motor.agregar(sesion, "Documento B", ["Antecedentes distintos de documento B. " * 10])
+    resultado = motor.preguntar(sesion, "Resume el documento", documento="Documento B")
+    assert resultado["fuentes"]
+    assert all(f["titulo"] == "Documento B" for f in resultado["fuentes"])
