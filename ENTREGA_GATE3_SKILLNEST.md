@@ -84,3 +84,15 @@ docker compose up -d --build --force-recreate --wait --wait-timeout 180
 ```
 
 Después, en `/explorar`, usar «Probar Gemini» y, si pasa, consultar un PDF público con el proveedor Gemini. Si se logra una respuesta real con citas, ese resultado se puede documentar como evidencia adicional para el video.
+
+## Optimización de consultas Gemini para el video
+
+La consulta sobre PDF real se redujo a **un máximo de cuatro fragmentos y 2.200 caracteres** (texto extraído por pypdf o Tesseract). Para preguntas generales se distribuyen extractos a lo largo del documento; en preguntas específicas se priorizan coincidencias del texto con los términos consultados. La respuesta continúa validándose contra los fragmentos realmente enviados.
+
+**Motivo:** la prueba sintética con Gemini 3.8 Flash y cita funcionó, pero una consulta con PDF real agotó el tiempo de lectura de la API. Enviar capturas no se considera una solución a un timeout de generación, ya que cambia el procesamiento a una entrada multimodal con tokens de imagen. El recorte puede sacrificar cobertura documental en PDF extensos y **todavía requiere validación real**.
+
+Comprobación local:
+```powershell
+& $py -m pytest tests/parciales/test_gemini_documental.py -q
+docker compose up -d --build --force-recreate --wait --wait-timeout 180
+```
