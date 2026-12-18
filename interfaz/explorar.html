@@ -92,6 +92,7 @@ button:hover{background:#3a4a70}button:disabled{opacity:.5;cursor:wait}
    <div class="mini-actions">
     <button id="probarLocal" type="button">Comprobar Qwen</button>
     <button id="probarGemini" type="button" hidden>Probar Gemini</button>
+    <button id="diagnosticoGemini" type="button">Diagnosticar Gemini</button>
    </div>
    <p id="notaNube" class="warning" hidden>Gemini envía fragmentos del documento a un servicio externo.</p>
    <p id="estadoLocal" class="status" role="status"></p>
@@ -190,6 +191,22 @@ async function comprobarLocal(){
  finally{boton.disabled=false;}
 }
 $("probarLocal").addEventListener("click",comprobarLocal);
+$("diagnosticoGemini").addEventListener("click",async()=>{
+ const boton=$("diagnosticoGemini");
+ boton.disabled=true;
+ estado("Diagnosticando red y configuración de Gemini desde Docker...");
+ try{
+  const r=await api("diagnostico-gemini");
+  const conflicto=r.variables_en_conflicto
+   ? " · Aviso: GEMINI_API_KEY y GOOGLE_API_KEY contienen valores diferentes." : "";
+  estado("Gemini: "+r.red+" · "+r.detalle+" · Modelo: "+r.modelo+
+   " · Clave: "+(r.clave_configurada?"configurada":"ausente")+conflicto);
+ }catch(e){
+  estado("Diagnóstico: "+e.message);
+ }finally{
+  boton.disabled=false;
+ }
+});
 $("probarGemini").addEventListener("click",async()=>{
  const boton=$("probarGemini");
  boton.disabled=true;
