@@ -8,7 +8,9 @@ services:
     environment:
       ARCHIVE_AI_MODO: ${ARCHIVE_AI_MODO:-demo}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b-q4_K_M}
     ports:
       - "127.0.0.1:${API_PORT:-8765}:8000"
     volumes:

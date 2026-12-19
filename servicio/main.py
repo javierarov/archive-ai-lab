@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 
 from servicio import logica
+from servicio.documentos_api import router as router_documentos
 from servicio.errores import registrar_manejadores
 from servicio.esquemas import (
     Salud,
@@ -21,6 +22,7 @@ app = FastAPI(
 )
 
 registrar_manejadores(app)
+app.include_router(router_documentos)
 
 
 @app.get(

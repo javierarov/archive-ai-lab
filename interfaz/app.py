@@ -7,7 +7,8 @@ from urllib.parse import parse_qs
 from urllib.request import Request as URLRequest, urlopen
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response, JSONResponse
+from pathlib import Path
 
 app = FastAPI(title="Archive AI Lab · Interfaz", version="0.1.0")
 API_URL = os.getenv("API_URL", "http://api:8000").rstrip("/")
@@ -34,11 +35,30 @@ button{{margin-top:16px;background:#ad92ff;color:#111624;padding:12px 23px;borde
 .resultado{{margin-top:28px;padding:18px;background:#101827;border-radius:12px;border:1px solid #475477}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.91rem;line-height:1.6}}
 .error{{color:#ffbdaf}}small{{color:#aab4c9;display:block;margin-top:19px}}
-</style></head><body><main><h1>Archive AI Lab</h1>
+.volver{{display:inline-block;margin:0 0 20px;padding:9px 13px;border-radius:10px;background:#293650;color:#d8cdfc;border:1px solid #58658c;text-decoration:none;font-size:.85rem}}
+.volver:hover{{background:#3c4b70}}
+.sugerencias{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}}
+.sugerencias button{{margin:0;padding:8px 11px;font-size:.79rem;background:#293650;color:#e7e3ff;border:1px solid #536489;border-radius:20px;font-weight:500}}
+.sugerencias button:hover{{background:#3d4b72}}
+</style></head><body><main><a class="volver" href="/">← Volver a Inicio</a><h1>Archive AI Lab</h1>
 <p class="lema">Consulta archivística con trazabilidad, fuentes y control de contexto.</p>
 <form method="post" action="/consultar"><label for="pregunta">Pregunta documental</label>
 <textarea id="pregunta" name="pregunta" minlength="3" maxlength="500" required>{pregunta}</textarea>
+<div class="sugerencias" aria-label="Preguntas sugeridas">
+<button type="button" data-pregunta="¿Qué metadatos identifican un documento?">Metadatos documentales</button>
+<button type="button" data-pregunta="¿Cómo se clasifica un documento de archivo?">Clasificación documental</button>
+<button type="button" data-pregunta="¿Qué información incluye una ficha descriptiva?">Ficha descriptiva</button>
+</div>
 <button type="submit">Consultar el archivo</button></form>{mensaje}{fragmento}
+<script>
+document.querySelectorAll('[data-pregunta]').forEach((boton) => {{
+ boton.addEventListener('click', () => {{
+  const campo=document.getElementById('pregunta');
+  campo.value=boton.dataset.pregunta;
+  campo.focus();
+ }});
+}});
+</script>
 <small>Laboratorio educativo. En modo demo, los documentos y respuestas son simulados.</small>
 </main></body></html>"""
 
@@ -50,6 +70,15 @@ def salud():
 
 @app.get("/", response_class=HTMLResponse)
 def inicio():
+    """Portada documental para cargar un archivo y pasar a Explorar."""
+    return HTMLResponse(
+        Path(__file__).with_name("inicio.html").read_text(encoding="utf-8")
+    )
+
+
+@app.get("/clasico", response_class=HTMLResponse)
+def clasico():
+    """Mantiene la interfaz previa del Gate 3 sin alterar /consultar."""
     return pagina()
 
 
@@ -75,3 +104,93 @@ async def consultar(request: Request):
         return HTMLResponse(pagina(pregunta, error="El servicio documental no está disponible."), status_code=503)
     except (ValueError, json.JSONDecodeError):
         return HTMLResponse(pagina(pregunta, error="La API devolvió una respuesta no válida."), status_code=502)
+
+
+# Nueva experiencia para usuarios: sin alterar /consultar ni las pruebas previas.
+@app.get("/explorar", response_class=HTMLResponse)
+def explorar():
+    return HTMLResponse(
+        Path(__file__).with_name("explorar.html").read_text(encoding="utf-8")
+    )
+
+
+@app.api_route("/explorar-api/{accion}", methods=["GET", "POST"])
+async def explorar_proxy(accion: str, request: Request):
+    """Proxy local hacia la API; evita CORS y no guarda archivos."""
+    rutas = {
+        "lista": "GET",
+        "configuracion": "GET",
+        "modelo-local": "GET",
+        "diagnostico-gemini": "GET",
+        "probar-ia": "POST",
+        "ejemplo": "POST",
+        "archivo": "POST",
+        "preguntar": "POST",
+        "limpiar": "POST",
+    }
+    if accion not in rutas or rutas[accion] != request.method:
+        return JSONResponse({"error": "Operación no admitida."}, status_code=404)
+    cuerpo = await request.body() if request.method == "POST" else None
+    if cuerpo is not None and len(cuerpo) > 10 * 1024 * 1024:
+        return JSONResponse({"error": "El archivo supera 10 MB."}, status_code=413)
+    destino = API_URL + "/documentos/" + accion
+    if request.url.query:
+        destino += "?" + request.url.query
+    peticion = URLRequest(
+        destino,
+        data=cuerpo,
+        method=request.method,
+        headers={"Content-Type": request.headers.get("content-type", "application/json")},
+    )
+    try:
+        with urlopen(peticion, timeout=210) as resultado:
+            return Response(
+                content=resultado.read(),
+                status_code=resultado.status,
+                media_type="application/json",
+            )
+    except HTTPError as exc:
+        return Response(
+            content=exc.read(),
+            status_code=exc.code,
+            media_type="application/json",
+        )
+    except (URLError, TimeoutError):
+        return JSONResponse(
+            {"error": "La API documental no está disponible."},
+            status_code=503,
+        )
+
+
+@app.get("/explorar-documento-cargado")
+def documento_cargado(sesion: str, nombre: str):
+    """Visor para PDF subidos desde Inicio o Explorar; no guarda en disco."""
+    from urllib.parse import urlencode
+    destino = API_URL + "/documentos/archivo-pdf?" + urlencode({"sesion": sesion, "nombre": nombre})
+    try:
+        with urlopen(destino, timeout=30) as resultado:
+            return Response(
+                content=resultado.read(),
+                media_type="application/pdf",
+                headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+            )
+    except HTTPError:
+        return JSONResponse({"error": "El PDF no está disponible en esta sesión."}, status_code=404)
+    except (URLError, TimeoutError):
+        return JSONResponse({"error": "La API documental no está disponible."}, status_code=503)
+
+
+@app.get("/explorar-documento/{tipo}")
+def explorar_documento(tipo: str):
+    """Previsualiza el PDF vectorial generado por la API, sin almacenar datos."""
+    if tipo not in {"taller_visual", "biblioteca_visual", "feria_visual"}:
+        return JSONResponse({"error": "Documento de ejemplo desconocido."}, status_code=404)
+    try:
+        with urlopen(API_URL + "/documentos/ejemplo-pdf/" + tipo, timeout=20) as resultado:
+            return Response(
+                content=resultado.read(),
+                media_type="application/pdf",
+                headers={"Content-Disposition": f'inline; filename="{tipo}.pdf"'},
+            )
+    except (HTTPError, URLError, TimeoutError):
+        return JSONResponse({"error": "No se pudo generar la vista previa."}, status_code=502)
